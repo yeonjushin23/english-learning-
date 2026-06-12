@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>영어 뇌 100문장 | 50일 학습</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Malgun Gothic',sans-serif;background:#f0f4f8;color:#1e293b;min-height:100vh}
+.app-header{background:linear-gradient(135deg,#1e40af,#3b82f6);color:#fff;padding:14px 20px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+.header-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.header-title{font-size:1rem;font-weight:700;letter-spacing:-.02em}
+.header-stats{display:flex;gap:10px}
+.stat-pill{background:rgba(255,255,255,.2);border-radius:20px;padding:4px 10px;font-size:.78rem;font-weight:600;display:flex;align-items:center;gap:4px}
+.progress-track{background:rgba(255,255,255,.25);height:5px;border-radius:3px;overflow:hidden}
+.progress-fill{background:#fbbf24;height:100%;border-radius:3px;transition:width .4s ease}
+
+.day-nav{background:#fff;padding:10px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 1px 4px rgba(0,0,0,.08);flex-wrap:wrap}
+.nav-btn{background:#3b82f6;color:#fff;border:none;border-radius:8px;padding:7px 14px;font-size:.82rem;font-weight:700;cursor:pointer;transition:background .2s}
+.nav-btn:hover{background:#2563eb}
+.nav-btn:disabled{background:#cbd5e1;cursor:not-allowed}
+.day-select{appearance:none;-webkit-appearance:none;border:2px solid #3b82f6;border-radius:8px;padding:6px 28px 6px 10px;font-size:.88rem;font-weight:700;color:#1e40af;background:#eff6ff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='7'%3E%3Cpath d='M0 0l5 7 5-7z' fill='%233b82f6'/%3E%3C/svg%3E") no-repeat right 8px center;cursor:pointer;outline:none}
+.week-badge{background:#dbeafe;color:#1d4ed8;border-radius:20px;padding:4px 12px;font-size:.78rem;font-weight:700;margin-left:auto}
+.grid-toggle-btn{background:#f1f5f9;border:none;border-radius:8px;padding:6px 12px;font-size:.78rem;font-weight:600;color:#64748b;cursor:pointer}
+.grid-toggle-btn:hover{background:#e2e8f0}
+
+.main{max-width:780px;margin:0 auto;padding:14px 14px 40px}
+
+/* day grid */
+.day-grid-panel{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.06);display:none}
+.day-grid-panel.open{display:block}
+.grid-label{font-size:.82rem;font-weight:700;color:#374151;margin-bottom:10px}
+.day-dots{display:flex;flex-wrap:wrap;gap:5px}
+.day-dot{width:34px;height:34px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700;cursor:pointer;border:2px solid transparent;transition:all .15s}
+.day-dot.done{background:#d1fae5;color:#065f46;border-color:#6ee7b7}
+.day-dot.current{background:#3b82f6;color:#fff;border-color:#3b82f6}
+.day-dot.todo{background:#f1f5f9;color:#94a3b8}
+.day-dot:hover{transform:scale(1.1)}
+
+/* sentence card */
+.sentence-card{background:#fff;border-radius:16px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.07);overflow:hidden}
+.s-head{padding:16px 18px 0;display:flex;gap:12px;align-items:flex-start}
+.s-num{background:#3b82f6;color:#fff;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.8rem;flex-shrink:0;margin-top:2px}
+.s-en{font-size:1.08rem;font-weight:700;color:#0f172a;line-height:1.45}
+.s-kr{font-size:.82rem;color:#64748b;margin-top:3px}
+
+.tabs{display:flex;padding:12px 18px 0;gap:3px;overflow-x:auto;-ms-overflow-style:none;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:7px 13px;border-radius:8px 8px 0 0;font-size:.78rem;font-weight:700;cursor:pointer;color:#64748b;border:none;background:none;white-space:nowrap;transition:all .15s;flex-shrink:0}
+.tab.active{background:#3b82f6;color:#fff}
+.tab:hover:not(.active){background:#f1f5f9;color:#3b82f6}
+
+.tab-pane{padding:16px 18px;display:none}
+.tab-pane.active{display:block}
+
+/* blank exercise */
+.blank-sent{font-size:1rem;line-height:2.2;color:#1e293b;margin-bottom:14px;word-break:break-word}
+.blank-inp{border:none;border-bottom:2.5px solid #3b82f6;outline:none;font-size:.98rem;padding:1px 6px;min-width:80px;max-width:160px;text-align:center;background:#eff6ff;border-radius:4px 4px 0 0;color:#1e293b;font-family:inherit;transition:all .2s}
+.blank-inp.correct{border-bottom-color:#10b981;background:#d1fae5;color:#065f46}
+.blank-inp.wrong{border-bottom-color:#ef4444;background:#fee2e2;color:#991b1b}
+.blank-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.check-btn{background:#3b82f6;color:#fff;border:none;border-radius:8px;padding:8px 18px;font-size:.85rem;font-weight:700;cursor:pointer;transition:background .2s}
+.check-btn:hover{background:#2563eb}
+.reveal-btn{background:#f1f5f9;color:#475569;border:none;border-radius:8px;padding:8px 14px;font-size:.82rem;font-weight:600;cursor:pointer;transition:background .2s}
+.reveal-btn:hover{background:#e2e8f0}
+.answer-box{margin-top:10px;padding:10px 14px;background:#f0fdf4;border-radius:8px;border-left:3px solid #10b981;color:#15803d;font-size:.88rem;display:none}
+.answer-box.show{display:block}
+
+/* shadowing */
+.sh-tip{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #f1f5f9}
+.sh-tip:last-child{border:none}
+.sh-icon{font-size:1.1rem;flex-shrink:0;margin-top:1px}
+.sh-text{font-size:.88rem;color:#374151;line-height:1.6}
+
+/* examples */
+.ex-item{padding:10px 0;border-bottom:1px solid #f1f5f9}
+.ex-item:last-child{border:none}
+.ex-badge{display:inline-block;background:#dbeafe;color:#1d4ed8;border-radius:4px;padding:1px 7px;font-size:.72rem;font-weight:700;margin-bottom:4px}
+.ex-en{font-size:.92rem;font-weight:600;color:#1e293b;line-height:1.5}
+.ex-kr{font-size:.8rem;color:#64748b;margin-top:2px}
+
+/* dialogue */
+.dial-wrap{background:#f8fafc;border-radius:10px;padding:12px 14px;margin-top:12px}
+.dial-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;font-weight:700;margin-bottom:8px}
+.dial-line{font-size:.88rem;line-height:1.7;padding:1px 0}
+.dial-line.al{color:#1d4ed8;font-weight:600}
+.dial-line.bl{color:#065f46;font-weight:600}
+
+/* free writing */
+.writing-card{background:#fff;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.writing-card h3{font-size:.95rem;font-weight:800;color:#1e293b;margin-bottom:4px}
+.writing-card .hint{font-size:.82rem;color:#64748b;margin-bottom:12px;line-height:1.5}
+.prompts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.prompt-chip{background:#eff6ff;color:#1d4ed8;border-radius:20px;padding:4px 12px;font-size:.78rem;font-weight:600;cursor:pointer;border:1px solid #bfdbfe;transition:all .15s;user-select:none}
+.prompt-chip:hover{background:#dbeafe}
+.writing-area{width:100%;min-height:110px;border:2px solid #e2e8f0;border-radius:10px;padding:12px;font-size:.92rem;font-family:inherit;resize:vertical;outline:none;transition:border-color .2s;line-height:1.75;color:#1e293b}
+.writing-area:focus{border-color:#3b82f6}
+.writing-footer{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.char-cnt{font-size:.75rem;color:#94a3b8}
+.saved-msg{font-size:.75rem;color:#10b981;opacity:0;transition:opacity .3s}
+.saved-msg.show{opacity:1}
+
+/* review card */
+.review-card{background:#fff;border-radius:16px;padding:0;margin-bottom:14px;box-shadow:0 2px 8px rgba(0,0,0,.07);overflow:hidden;border:2px solid #f59e0b}
+.review-header{background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:8px}
+.review-header-icon{font-size:1.2rem}
+.review-header-text{font-size:.92rem;font-weight:800}
+.review-header-sub{font-size:.75rem;opacity:.85;margin-left:auto}
+.review-body{padding:16px 18px}
+.review-item{margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid #fef3c7}
+.review-item:last-child{margin-bottom:0;padding-bottom:0;border:none}
+.review-num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;background:#f59e0b;color:#fff;border-radius:50%;font-size:.72rem;font-weight:800;margin-bottom:8px}
+.review-kr{font-size:1rem;font-weight:700;color:#1e293b;margin-bottom:10px;line-height:1.5}
+.review-kr span{color:#92400e}
+.review-input-wrap{position:relative}
+.review-inp{width:100%;border:2px solid #e2e8f0;border-radius:10px;padding:10px 14px;font-size:.95rem;font-family:inherit;outline:none;transition:border-color .2s;line-height:1.6;color:#1e293b;resize:none;min-height:52px}
+.review-inp:focus{border-color:#f59e0b}
+.review-inp.r-correct{border-color:#10b981;background:#f0fdf4}
+.review-inp.r-wrong{border-color:#ef4444;background:#fff1f2}
+.review-actions{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}
+.review-check-btn{background:#f59e0b;color:#fff;border:none;border-radius:8px;padding:7px 16px;font-size:.82rem;font-weight:700;cursor:pointer;transition:background .2s}
+.review-check-btn:hover{background:#d97706}
+.review-reveal-btn{background:#f1f5f9;color:#475569;border:none;border-radius:8px;padding:7px 12px;font-size:.8rem;font-weight:600;cursor:pointer;transition:background .2s}
+.review-reveal-btn:hover{background:#e2e8f0}
+.review-result{margin-top:8px;padding:8px 12px;border-radius:8px;font-size:.85rem;display:none;line-height:1.5}
+.review-result.show{display:block}
+.review-result.ok{background:#f0fdf4;border-left:3px solid #10b981;color:#065f46}
+.review-result.ng{background:#fff1f2;border-left:3px solid #ef4444;color:#991b1b}
+
+/* weekly review */
+.wrev-card{background:#fff;border-radius:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.09);overflow:hidden;border:2px solid #8b5cf6}
+.wrev-header{background:linear-gradient(135deg,#7c3aed,#8b5cf6);color:#fff;padding:14px 18px}
+.wrev-header-top{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+.wrev-header-icon{font-size:1.3rem}
+.wrev-header-title{font-size:.95rem;font-weight:800}
+.wrev-header-sub{font-size:.76rem;opacity:.85}
+.wrev-tabs{display:flex;background:#f8fafc;border-bottom:1px solid #e2e8f0}
+.wrev-tab{flex:1;padding:11px 8px;font-size:.82rem;font-weight:700;color:#64748b;border:none;background:none;cursor:pointer;transition:all .15s;border-bottom:3px solid transparent}
+.wrev-tab.active{color:#7c3aed;border-bottom-color:#7c3aed;background:#fff}
+.wrev-tab:hover:not(.active){background:#f3f0ff}
+.wrev-pane{display:none;padding:16px 18px}
+.wrev-pane.active{display:block}
+.wrev-score-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.wrev-score-txt{font-size:.8rem;font-weight:700;color:#6d28d9}
+.wrev-prog{flex:1;background:#ede9fe;height:6px;border-radius:3px;margin:0 10px;overflow:hidden}
+.wrev-prog-fill{background:#7c3aed;height:100%;border-radius:3px;transition:width .4s}
+.wrev-item{margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid #f3f0ff}
+.wrev-item:last-child{margin:0;padding:0;border:none}
+.wrev-badge{display:inline-flex;align-items:center;background:#ede9fe;color:#6d28d9;border-radius:6px;padding:2px 9px;font-size:.72rem;font-weight:700;margin-bottom:7px}
+.wrev-prompt{font-size:.97rem;font-weight:700;color:#1e293b;margin-bottom:8px;line-height:1.5}
+.wrev-context{font-size:.82rem;color:#4c1d95;background:#f5f3ff;border-radius:8px;padding:8px 12px;margin-bottom:8px;line-height:1.6;border-left:3px solid #8b5cf6}
+.wrev-context-label{font-size:.72rem;color:#7c3aed;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.wrev-sub{font-size:.82rem;color:#64748b;margin-bottom:8px}
+.wrev-inp{width:100%;border:2px solid #e2e8f0;border-radius:10px;padding:10px 14px;font-size:.92rem;font-family:inherit;outline:none;transition:border-color .2s;resize:none;min-height:50px;line-height:1.6;color:#1e293b}
+.wrev-inp:focus{border-color:#8b5cf6}
+.wrev-inp.wc{border-color:#10b981;background:#f0fdf4}
+.wrev-inp.ww{border-color:#ef4444;background:#fff1f2}
+.wrev-actions{display:flex;gap:8px;margin-top:7px;flex-wrap:wrap}
+.wrev-check-btn{background:#7c3aed;color:#fff;border:none;border-radius:8px;padding:7px 16px;font-size:.82rem;font-weight:700;cursor:pointer;transition:background .2s}
+.wrev-check-btn:hover{background:#6d28d9}
+.wrev-reveal-btn{background:#f1f5f9;color:#475569;border:none;border-radius:8px;padding:7px 12px;font-size:.8rem;font-weight:600;cursor:pointer;transition:background .2s}
+.wrev-reveal-btn:hover{background:#e2e8f0}
+.wrev-result{margin-top:7px;padding:8px 12px;border-radius:8px;font-size:.84rem;display:none;line-height:1.5}
+.wrev-result.show{display:block}
+.wrev-result.wrok{background:#f0fdf4;border-left:3px solid #10b981;color:#065f46}
+.wrev-result.wrng{background:#fff1f2;border-left:3px solid #ef4444;color:#991b1b}
+
+/* complete */
+.complete-wrap{margin-bottom:20px}
+.complete-btn{width:100%;background:linear-gradient(135deg,#10b981,#059669);color:#fff;border:none;border-radius:12px;padding:13px;font-size:.95rem;font-weight:800;cursor:pointer;transition:all .2s;letter-spacing:-.01em}
+.complete-btn:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(16,185,129,.35)}
+.complete-btn.done{background:linear-gradient(135deg,#6366f1,#4f46e5)}
+.complete-btn.done:hover{box-shadow:0 4px 14px rgba(99,102,241,.35)}
+
+@media(max-width:560px){
+  .header-title{font-size:.88rem}
+  .s-en{font-size:.98rem}
+  .week-badge{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-row">
+    <div class="header-title">🧠 영어 뇌 100문장 — 50일 학습</div>
+    <div class="header-stats">
+      <div class="stat-pill">🔥 <span id="streakNum">0</span>일 연속</div>
+      <div class="stat-pill">✅ <span id="doneNum">0/59</span></div>
+    </div>
+  </div>
+  <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+</header>
+
+<div class="day-nav">
+  <button class="nav-btn" id="prevBtn" onclick="changeDay(-1)">◀ 이전</button>
+  <select class="day-select" id="daySelect" onchange="goToDay(parseInt(this.value))"></select>
+  <button class="nav-btn" id="nextBtn" onclick="changeDay(1)">다음 ▶</button>
+  <div class="week-badge" id="weekBadge"></div>
+  <button class="grid-toggle-btn" onclick="toggleGrid()">📅 전체 보기</button>
+</div>
+
+<div class="main">
+  <div class="day-grid-panel" id="dayGrid">
+    <div class="grid-label">전체 50일 진도</div>
+    <div class="day-dots" id="dayDots"></div>
+  </div>
+  <div id="dayContent"></div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────────
+const WEEKS = ['일상 감정 & 반응 표현','좋아하는 것 & 거절 표현','일상 & 생활 표현','의견 & 거절 표현','외모 & 쇼핑 표현','뉴스·트렌드 & 설명 표현','상황 묘사 표현','음식·건강·일상 표현','노력·도전·공감 표현','여행·일상·마무리 표현'];
+
+// Each sentence: [num, en, kr, blank, answer, shadowing, ex1en, ex1kr, ex2en, ex2kr, dial...]
+// Packaged as: {n,e,k,b,a,sh,ex:[{e,k}],dl:[]}
+const DAYS = [
+{d:1,w:1,ss:[
+{n:1,e:"You are starting to like the gym.",k:"헬스장에 정들었나 봐",b:'You are _______ to like the gym.',a:'starting',sh:'"starting to" → 자연스럽게 붙여서 [스타팅투]',
+ex:[{e:"You are starting to enjoy cooking at home.",k:"집밥 만드는 거에 재미 들리고 있나 봐"},{e:"She is starting to get used to waking up early.",k:"그녀는 일찍 일어나는 게 익숙해지고 있나 봐"}],
+dl:["A: I've been going to the gym every day this week.","B: Really? You are starting to like the gym.","A: I think so. It feels good after!"]},
+{n:2,e:"I'm not on social media.",k:"난 SNS 같은 거 안 해",b:"I'm not __ social media.",a:'on',sh:'"on social media" → social에 강세: [소-셜 미디어]',
+ex:[{e:"I'm not on TikTok. I just don't get it.",k:"난 틱톡 같은 거 안 해. 잘 모르겠어"},{e:"He's not on any dating apps.",k:"그는 어떤 데이팅 앱도 안 해"}],
+dl:["A: I tagged you in a photo on Instagram!","B: Oh, I'm not on social media.","A: Seriously? How do you survive?"]}
+]},
+{d:2,w:1,ss:[
+{n:3,e:"Where do you keep your beans?",k:"커피 원두 어디냐?",b:'Where do you _____ your beans?',a:'keep',sh:'"keep your" → 연음: [키퍼]',
+ex:[{e:"Where do you keep your spare key?",k:"여분 열쇠 어디에 두니?"},{e:"Where does she keep her passport?",k:"그녀는 여권을 어디에 보관해?"}],
+dl:["A: I want to make coffee for you.","B: Oh, where do you keep your beans?","A: They're in the cabinet above the sink."]},
+{n:4,e:"You don't seem very excited.",k:"반응이 영 시원치 않다",b:"You don't _____ very excited.",a:'seem',sh:'"don\'t seem" → don\'t를 약하게, seem에 힘: [돈씸]',
+ex:[{e:"You don't seem very happy about the news.",k:"그 소식에 별로 기뻐하지 않는 것 같다"},{e:"She doesn't seem very interested in the idea.",k:"그녀는 그 아이디어에 별로 관심 없어 보여"}],
+dl:["A: We're going to the beach this weekend!","B: Oh... okay.","A: You don't seem very excited.","B: Sorry, I just have a lot on my mind."]}
+]},
+{d:3,w:1,ss:[
+{n:5,e:"My mom can't eat anything spicy.",k:"엄마는 매운 음식 못 드셔",b:"My mom can't eat ________ spicy.",a:'anything',sh:'"can\'t eat" → [캔잇] — t 탈락',
+ex:[{e:"My friend can't eat anything with nuts.",k:"내 친구는 견과류가 든 건 아무것도 못 먹어"},{e:"He can't drink anything with caffeine after 3 p.m.",k:"그는 오후 3시 이후에 카페인이 든 건 아무것도 못 마셔"}],
+dl:["A: Is Thai food okay for your mom?","B: Actually, my mom can't eat anything spicy.","A: Got it. Let's try that Japanese place instead."]},
+{n:6,e:"I think it's missing something.",k:"음식이 싱거운 것 같아",b:"I think it's _______ something.",a:'missing',sh:'"missing something" → [미씽 썸띵]',
+ex:[{e:"This presentation is good, but I think it's missing something.",k:"발표가 좋긴 한데 뭔가 빠진 것 같아"},{e:"The soup tasted fine but I felt like it was missing something.",k:"국이 괜찮긴 했는데 뭔가 빠진 느낌이었어"}],
+dl:["A: How does the pasta taste?","B: It's okay, but I think it's missing something.","A: Maybe more salt?","B: Yeah, or some garlic."]}
+]},
+{d:4,w:1,ss:[
+{n:7,e:"I wish I were you.",k:"부럽다",b:"I wish I _____ you.",a:'were',sh:'"I wish I were" → 가정법, 부드럽게: [아이 위쉬 아이 워]',
+ex:[{e:"I wish I were there with you right now.",k:"지금 너랑 거기 있으면 좋겠다"},{e:"Sometimes I wish I were a morning person.",k:"가끔은 내가 아침형 인간이었으면 좋겠어"}],
+dl:["A: I'm going to Paris next week for work!","B: Wow, I wish I were you.","A: Come on, it's just a business trip.","B: Still sounds amazing to me."]},
+{n:8,e:"Your resume interests me.",k:"이력서가 흥미롭도군요",b:"Your resume _________ me.",a:'interests',sh:'"interests me" → [인터레스츠 미]',
+ex:[{e:"Your experience in marketing really interests me.",k:"마케팅 분야 경험이 정말 흥미롭습니다"},{e:"Your background in design interests me a lot.",k:"디자인 배경이 매우 흥미롭군요"}],
+dl:["A: Thank you for meeting with me today.","B: Of course. Your resume interests me. Tell me more about this project.","A: Sure! It was a six-month campaign for..."]}
+]},
+{d:5,w:1,ss:[
+{n:9,e:"The video is a few days old.",k:"올린 지 얼마 안 된 영상이다",b:"The video is a few days ____.",a:'old',sh:'"a few days old" → [어 퓨 데이즈 올드]',
+ex:[{e:"This article is a few weeks old, so the info might be outdated.",k:"이 기사는 몇 주 된 거라 정보가 오래됐을 수 있어"},{e:"That news is a few hours old — things might have changed.",k:"그 뉴스는 몇 시간 된 거야 — 상황이 바뀌었을 수도 있어"}],
+dl:["A: Did you see that viral video?","B: Which one? The video is a few days old at this point.","A: The one with the dog on the skateboard!","B: Oh yeah! That was so funny."]},
+{n:10,e:"Don't wait up for me.",k:"기다리지 말고 먼저 자",b:"Don't wait ___ for me.",a:'up',sh:'"wait up" → 두 단어 세트로: [웨이럽]',
+ex:[{e:"Don't wait up — the meeting might run late.",k:"기다리지 마 — 회의가 늦게 끝날 수도 있어"},{e:"You can go to bed. Don't wait up for us.",k:"먼저 자도 돼. 우리 기다리지 마"}],
+dl:["A: I'll be home late tonight.","B: How late?","A: Not sure. Don't wait up for me.","B: Okay, I'll leave dinner in the fridge."]}
+]},
+{d:6,w:2,ss:[
+{n:11,e:"I'm not a big fan of camping.",k:"난 캠핑을 별로 안 좋아해",b:"I'm not a big ___ of camping.",a:'fan',sh:'"not a big fan" → [낫어 빅 팬]',
+ex:[{e:"I'm not a big fan of horror movies.",k:"난 공포 영화를 별로 안 좋아해"},{e:"He's not a big fan of small talk.",k:"그는 가벼운 잡담을 별로 안 좋아해"}],
+dl:["A: We should go camping this summer!","B: Honestly, I'm not a big fan of camping.","A: Really? Why not?","B: Bugs and no shower. That's why."]},
+{n:12,e:"There must be another way.",k:"분명히 다른 방법이 있을 거야",b:"There _____ be another way.",a:'must',sh:'"must be" → [머스비] — t 탈락',
+ex:[{e:"There must be another way to fix this without starting over.",k:"처음부터 다시 시작하지 않고도 고칠 방법이 분명히 있을 거야"},{e:"There must be another way to get there besides taking the highway.",k:"고속도로 말고도 거기 갈 방법이 분명히 있을 거야"}],
+dl:["A: The file is corrupted and I can't open it.","B: There must be another way. Did you try a different app?","A: No, good idea. Let me try that."]}
+]},
+{d:7,w:2,ss:[
+{n:13,e:"We're gonna lose our table.",k:"이러다 예약이 취소되겠어",b:"We're gonna _____ our table.",a:'lose',sh:'"gonna lose" → [가나 루즈]',
+ex:[{e:"We're gonna lose our spot in line if we leave.",k:"우리 자리 비우면 줄 서던 자리 잃겠어"},{e:"We're gonna lose our reservation if we don't call back.",k:"다시 전화 안 하면 예약이 취소되겠어"}],
+dl:["A: I need to use the restroom.","B: Hurry up! We're gonna lose our table.","A: It'll only take a minute.","B: The waiter keeps looking over here."]},
+{n:14,e:"They told me I'm on my own.",k:"저보고 알아서 하래요",b:"They told me I'm on my ____.",a:'own',sh:'"on my own" → [온 마이 오운]',
+ex:[{e:"My company doesn't cover moving costs. They basically told me I'm on my own.",k:"회사에서 이사 비용을 안 줘. 알아서 하라는 거지"},{e:"When I asked for help, they said I'm on my own.",k:"도움을 요청했더니 알아서 하라고 했어"}],
+dl:["A: Is your company helping you find an apartment?","B: No. They told me I'm on my own.","A: That's tough. Do you need any help?","B: I'd really appreciate that."]}
+]},
+{d:8,w:2,ss:[
+{n:15,e:"I'm out of options.",k:"더 이상 방법이 없다",b:"I'm out of _______.",a:'options',sh:'"out of options" → [아우러브 옵션즈]',
+ex:[{e:"We've tried everything. I think we're out of options.",k:"다 해봤어. 이제 방법이 없는 것 같아"},{e:"She said she was out of options and had to accept the offer.",k:"그녀는 방법이 없어서 그 제안을 받아들일 수밖에 없었다고 했어"}],
+dl:["A: The flight is cancelled and there are no more trains.","B: What do we do?","A: I'm out of options. We might have to stay one more night.","B: Let me check car rentals."]},
+{n:16,e:"I don't carry cash anymore.",k:"이제 현금은 안 들고 다녀",b:"I don't carry cash ________.",a:'anymore',sh:'"anymore" → [에니모어]',
+ex:[{e:"I don't carry my laptop to work anymore — I just use the office computer.",k:"더 이상 노트북 들고 출근 안 해 — 사무실 컴퓨터 써"},{e:"He doesn't carry a wallet anymore. Just his phone.",k:"그는 더 이상 지갑을 안 들고 다녀. 그냥 폰만 들고 다니지"}],
+dl:["A: Do you have change for the parking meter?","B: Sorry, I don't carry cash anymore.","A: No worries. I'll use the app."]}
+]},
+{d:9,w:2,ss:[
+{n:17,e:"When do I get to see your yearbook?",k:"졸업앨범 언제 보여 줄 거야",b:"When do I get to ___ your yearbook?",a:'see',sh:'"get to see" → [게투씨]',
+ex:[{e:"When do I get to meet your boyfriend?",k:"남자친구 언제 만나볼 수 있어?"},{e:"When do we get to see the finished design?",k:"완성된 디자인 언제 볼 수 있어요?"}],
+dl:["A: I've been organizing my old stuff and found my yearbook!","B: No way! When do I get to see your yearbook?","A: Come over this weekend!","B: Deal. I want to see your old haircut."]},
+{n:18,e:"You never know.",k:"혹시 모르니까",b:"You _____ know.",a:'never',sh:'"You never know" → never에 강세: [유 네버 노우]',
+ex:[{e:"Bring an umbrella. You never know with spring weather.",k:"우산 챙겨. 봄 날씨는 모르니까"},{e:"Apply anyway. You never know — they might say yes.",k:"그래도 지원해봐. 혹시 모르잖아 — 될 수도 있어"}],
+dl:["A: Should I buy a lottery ticket?","B: Why not? You never know.","A: I never win though.","B: That's what everyone says until they win."]}
+]},
+{d:10,w:2,ss:[
+{n:19,e:"You are supposed to meet me at the cafe.",k:"원래 카페에서 만나기로 했잖아",b:"You are ________ to meet me at the cafe.",a:'supposed',sh:'"supposed to" → [서포우즈투]',
+ex:[{e:"You are supposed to submit the report by Friday.",k:"금요일까지 보고서 제출하기로 되어 있잖아요"},{e:"We are supposed to be there by 7. We're already late.",k:"우리 7시까지 거기 있기로 했잖아. 이미 늦었어"}],
+dl:["A: Where are you? I'm at the restaurant.","B: Wait, I thought we were meeting at the cafe.","A: No! You are supposed to meet me at the cafe on Main Street.","B: I'm so sorry. I'll be there in 10 minutes."]},
+{n:20,e:"As soon as I texted her, she called me back.",k:"문자 보내자마자 바로 전화가 왔다",b:"As soon as I texted her, she called me ____.",a:'back',sh:'"As soon as" → [애즈순애즈] — 빠르게',
+ex:[{e:"As soon as I walked in, everyone went quiet.",k:"내가 들어가자마자 다들 조용해졌어"},{e:"As soon as the sale started, everything sold out.",k:"세일이 시작되자마자 다 팔려버렸어"}],
+dl:["A: Did you hear back from the restaurant?","B: Yeah, as soon as I texted her, she called me back.","A: That's great. Did you get a reservation?","B: Yes! Saturday at 7."]}
+]},
+{d:11,w:3,ss:[
+{n:21,e:"I don't care about money.",k:"나는 돈에 관심 없어",b:"I don't care _____ money.",a:'about',sh:'"care about" → [케어 어바웃]',
+ex:[{e:"At this point, I don't care about the price. I just want it fixed.",k:"이 시점에서 가격은 상관없어. 그냥 고쳐지면 돼"},{e:"She doesn't care about fame. She just loves making music.",k:"그녀는 명성에 관심 없어. 그냥 음악 만드는 걸 좋아하는 거야"}],
+dl:["A: The salary isn't that great at this company.","B: I don't care about money right now. I just want to learn.","A: That's a great attitude."]},
+{n:22,e:"The cafe serves the best coffee in town.",k:"여기 커피가 이 동네에서 최고다",b:"The cafe ______ the best coffee in town.",a:'serves',sh:'"in town" → [인 타운] — town에 강세',
+ex:[{e:"That little place on the corner serves the best ramen in town.",k:"모퉁이에 있는 그 작은 집이 이 동네에서 라면이 제일 맛있어"},{e:"They serve the best brunch in the neighborhood. Always packed.",k:"거기가 동네에서 브런치가 제일 맛있어. 항상 사람이 꽉 차 있어"}],
+dl:["A: Where should we go for coffee before the meeting?","B: Let's go to Bean & Co. The cafe serves the best coffee in town.","A: Is it far?","B: Just a 5-minute walk."]}
+]},
+{d:12,w:3,ss:[
+{n:23,e:"This isn't going to change my mind.",k:"이런다고 내 마음은 변하지 않아",b:"This isn't going to ______ my mind.",a:'change',sh:'"change my mind" → [체인지 마이 마인드]',
+ex:[{e:"I've already decided. Nothing you say is going to change my mind.",k:"이미 결정했어. 네가 뭘 말해도 내 마음은 안 바뀌어"},{e:"One bad review isn't going to change my mind about the restaurant.",k:"리뷰 하나 나쁘다고 그 식당에 대한 내 생각이 바뀌진 않아"}],
+dl:["A: Come on, just try it once. You might like it.","B: This isn't going to change my mind. I hate mushrooms.","A: Fine, fine. I'll order something else."]},
+{n:24,e:"We are out of here in half an hour.",k:"우린 30분 뒤에 출발할 거야",b:"We are out of here in half an ____.",a:'hour',sh:'"half an hour" → [해프 언 아워] — h 묵음',
+ex:[{e:"Pack your bag. We are out of here in 20 minutes.",k:"가방 챙겨. 우리 20분 후에 출발해"},{e:"Finish up. We're out of here in 10 minutes, tops.",k:"마무리해. 우리 많아야 10분 후면 떠나"}],
+dl:["A: How much longer do we have to stay?","B: We are out of here in half an hour. Promise.","A: Okay. I'll go get another drink then.","B: Make it a quick one!"]}
+]},
+{d:13,w:3,ss:[
+{n:25,e:"I can't thank you enough.",k:"정말 고맙다",b:"I can't thank you _______.",a:'enough',sh:'"thank you enough" → [쌩큐 이너프]',
+ex:[{e:"I can't thank you enough for covering my shift last week.",k:"지난주에 대신 일해줘서 진짜 너무 고마워"},{e:"We can't thank you enough for everything you've done for us.",k:"우리를 위해 해주신 모든 것에 정말 감사드려요"}],
+dl:["A: Here's the reference letter I wrote for you.","B: I can't thank you enough. This means so much.","A: You deserve it. Good luck with the application!"]},
+{n:26,e:"Working from home can make your life easier.",k:"재택근무하면 삶이 편해진다",b:"Working from home can make your life ______.",a:'easier',sh:'"make your life easier" → easier에 힘: [메이뀨 라이프 이지어]',
+ex:[{e:"Meal prepping on Sundays can make your week so much easier.",k:"일요일에 식사 준비를 해두면 한 주가 훨씬 편해져"},{e:"Using a planner can make your daily routine easier.",k:"플래너를 쓰면 일상 루틴이 더 편해져"}],
+dl:["A: I've been so stressed with the long commute.","B: Have you tried asking to work from home? Working from home can make your life easier.","A: My boss might actually say yes."]}
+]},
+{d:14,w:3,ss:[
+{n:27,e:"Marriage is optional.",k:"결혼은 해도 그만, 안 해도 그만",b:"Marriage is ________.",a:'optional',sh:'"optional" → [옵셔널]',
+ex:[{e:"Having kids is optional. It's a personal choice.",k:"아이를 갖는 건 선택이야. 개인적인 선택이지"},{e:"Overtime is technically optional, but it's encouraged.",k:"초과 근무는 엄밀히 말하면 선택이지만 권장되긴 해"}],
+dl:["A: My parents keep asking when I'm getting married.","B: I get that. But marriage is optional, you know.","A: I agree. I just wish they understood that.","B: Maybe show them this conversation. Ha!"]},
+{n:28,e:"I don't know if Saturday works for me.",k:"토요일에 시간이 될지 모르겠어요",b:"I don't know if Saturday _____ for me.",a:'works',sh:'"works for me" → [웍스 포 미]',
+ex:[{e:"I don't know if this weekend works for me. Can I let you know tomorrow?",k:"이번 주말에 시간이 될지 모르겠어. 내일 알려줘도 돼?"},{e:"I don't know if 3 p.m. works for me — I might have a call.",k:"오후 3시가 될지 모르겠어 — 통화가 있을 수도 있거든"}],
+dl:["A: Are you free Saturday for the housewarming?","B: I don't know if Saturday works for me. I have something in the morning.","A: It starts at 4, so you might be fine.","B: Oh, then I should be able to make it!"]}
+]},
+{d:15,w:3,ss:[
+{n:29,e:"I love sleeping in on Sundays.",k:"난 일요일에 늦잠 자는 걸 좋아해",b:"I love ________ in on Sundays.",a:'sleeping',sh:'"sleeping in" → [슬리핑 인]',
+ex:[{e:"I love staying in on rainy days and watching movies.",k:"비 오는 날 집에 있으면서 영화 보는 걸 좋아해"},{e:"She loves sleeping in when she doesn't have plans.",k:"그녀는 약속이 없을 때 늦잠 자는 걸 좋아해"}],
+dl:["A: You look well-rested!","B: I love sleeping in on Sundays. No alarm, no plans.","A: That sounds like heaven.","B: It is. You should try it."]},
+{n:30,e:"I'm trying to get more comfortable with failure.",k:"실패에 좀 더 익숙해지려고요",b:"I'm trying to get more __________ with failure.",a:'comfortable',sh:'"comfortable with" → [컴퍼터블 윗]',
+ex:[{e:"I'm trying to get more comfortable with public speaking.",k:"대중 앞에서 말하는 것에 좀 더 익숙해지려고 노력 중이에요"},{e:"She's trying to get more comfortable with asking for help.",k:"그녀는 도움을 요청하는 것에 익숙해지려고 노력 중이야"}],
+dl:["A: How's the new business going?","B: Slowly. But I'm trying to get more comfortable with failure.","A: That's honestly such a healthy mindset.","B: I'm learning. It's hard though."]}
+]},
+{d:16,w:4,ss:[
+{n:31,e:"I'm sorry but I'm going to have to say no.",k:"미안한데 거절해야 할 것 같아",b:"I'm sorry but I'm going to have to say ___.",a:'no',sh:'"going to have to" → [고잉투 해브투] — 빠르게',
+ex:[{e:"I appreciate the offer, but I'm going to have to say no.",k:"제안은 감사하지만 거절해야 할 것 같아요"},{e:"She was kind about it, but she had to say no to the invitation.",k:"그녀는 친절하게 말했지만 초대를 거절해야 했어"}],
+dl:["A: Can you help me move this weekend?","B: I'm sorry but I'm going to have to say no. I already have plans.","A: No worries, I'll ask someone else."]},
+{n:32,e:"Can this wait?",k:"꼭 지금 해야 돼?",b:"Can this ____?",a:'wait',sh:'"Can this wait?" → wait에 올라가는 억양',
+ex:[{e:"Can this wait until after lunch? I'm in the middle of something.",k:"점심 먹고 해도 될까? 지금 뭔가 하고 있어서"},{e:"Can the meeting wait? I need 10 more minutes.",k:"회의 잠깐 미뤄도 돼? 10분만 더 필요해"}],
+dl:["A: Hey, can I talk to you about something?","B: Can this wait? I'm on a deadline.","A: It'll only take a second.","B: Okay, but make it quick."]}
+]},
+{d:17,w:4,ss:[
+{n:33,e:"I think electric cars are getting more popular.",k:"전기차가 점점 대중화되고 있는 것 같다",b:"I think electric cars are getting more _______.",a:'popular',sh:'"getting more popular" → [게링 모어 파퓰러]',
+ex:[{e:"I think remote work is getting more common these days.",k:"요즘 재택근무가 점점 더 일반화되고 있는 것 같아"},{e:"Cycling to work is getting more popular in big cities.",k:"대도시에서 자전거 출근이 점점 유행하고 있어"}],
+dl:["A: Have you noticed more Teslas on the road lately?","B: I know, right? I think electric cars are getting more popular.","A: The government tax breaks really helped.","B: That and gas prices."]},
+{n:34,e:"I'll make sure it works out.",k:"꼭 되도록 해볼게요",b:"I'll make sure it ______ out.",a:'works',sh:'"works out" → [웍스 아웃]',
+ex:[{e:"Don't worry about the schedule. I'll make sure it works out.",k:"일정 걱정 마. 내가 잘 되도록 할게"},{e:"Leave it to me. I'll make sure everything works out.",k:"나한테 맡겨. 다 잘 되도록 해볼게"}],
+dl:["A: I'm worried the event won't come together in time.","B: Relax. I'll make sure it works out.","A: You sure? There's a lot to coordinate.","B: Trust me. I've done this before."]}
+]},
+{d:18,w:4,ss:[
+{n:35,e:"I never buy pants unless I can try them on first.",k:"바지를 입어보지 않고서는 절대 사지 않는다",b:"I never buy pants ______ I can try them on first.",a:'unless',sh:'"unless I can" → [언레스 아이 캔]',
+ex:[{e:"I never book a hotel unless I read the reviews first.",k:"리뷰 먼저 읽어보지 않으면 절대 호텔을 예약 안 해"},{e:"She never buys shoes unless they're on sale.",k:"그녀는 세일 중이 아니면 절대 신발을 사지 않아"}],
+dl:["A: Why don't you just order clothes online?","B: I never buy pants unless I can try them on first.","A: But the return policy is easy these days.","B: Still. I'd rather know before I buy."]},
+{n:36,e:"I can't see myself living in Seoul.",k:"서울에 살 엄두가 안 나",b:"I can't see ______ living in Seoul.",a:'myself',sh:'"see myself" → [씨 마이쎌프]',
+ex:[{e:"I can't see myself living without coffee.",k:"커피 없이 사는 건 상상도 못 하겠어"},{e:"I can't see myself going back to working in an office full-time.",k:"다시 매일 사무실 출근하는 건 엄두가 안 나"}],
+dl:["A: Would you ever move to Seoul?","B: Honestly, I can't see myself living in Seoul. Too crowded for me.","A: I love the energy though.","B: I know, it's just not for me."]}
+]},
+{d:19,w:4,ss:[
+{n:37,e:"Things go wrong.",k:"일이 꼬일 때가 있다",b:"Things go _____.",a:'wrong',sh:'"Things go wrong" → wrong에 강세: [띵스 고 롱]',
+ex:[{e:"Things go wrong sometimes. That's just life.",k:"일이 꼬일 때도 있어. 그게 삶인 거지"},{e:"When things go wrong, take a breath and figure it out.",k:"일이 꼬일 때는 숨 한번 쉬고 해결책을 찾아"}],
+dl:["A: Everything went sideways at the event today.","B: Things go wrong sometimes. What happened exactly?","A: The sound system broke an hour before the show.","B: Oh no. How did you handle it?"]},
+{n:38,e:"I owe her a call.",k:"전화해야겠다 (토라진 친구에게)",b:"I ___ her a call.",a:'owe',sh:'"I owe her" → [아이 오워]',
+ex:[{e:"I owe him an apology. I was too harsh.",k:"그에게 사과해야 해. 내가 너무 심하게 했어"},{e:"I owe my parents a visit. It's been months.",k:"부모님께 찾아뵈어야 해. 몇 달이나 됐어"}],
+dl:["A: Have you talked to Sora lately?","B: No, and I feel bad. I owe her a call.","A: She mentioned she hadn't heard from you.","B: I'll call her tonight for sure."]}
+]},
+{d:20,w:4,ss:[
+{n:39,e:"Your Korean accent never goes away.",k:"한국 억양은 절대 사라지지 않는다",b:"Your Korean accent never goes ____.",a:'away',sh:'"never goes away" → [네버 고우즈 어웨이]',
+ex:[{e:"No matter how long she lives abroad, her Busan accent never goes away.",k:"아무리 오래 외국에 살아도 그녀의 부산 사투리는 사라지지 않아"},{e:"His hometown accent never goes away when he gets excited.",k:"그는 흥분하면 고향 사투리가 절대 사라지지 않아"}],
+dl:["A: I've been practicing my English for years now.","B: It's really good! But your Korean accent never goes away.","A: Is that a problem?","B: Not at all. It's actually charming."]},
+{n:40,e:"Maybe it's best if we have our own space for now.",k:"지금은 서로 시간을 갖는 게 좋을 것 같다",b:"Maybe it's best if we have our own _____ for now.",a:'space',sh:'"own space for now" → [오운 스페이스 포 나우]',
+ex:[{e:"Maybe it's best if we take a break from this project for now.",k:"지금은 이 프로젝트에서 잠깐 쉬는 게 좋을 것 같아"},{e:"Maybe it's best if we talk about this later when we've both calmed down.",k:"둘 다 진정되면 이야기하는 게 나을 것 같아"}],
+dl:["A: We keep fighting about the same things.","B: I know. Maybe it's best if we have our own space for now.","A: Are you saying we should break up?","B: No, just some time to think. That's all."]}
+]},
+{d:21,w:5,ss:[
+{n:41,e:"I have my mother's nose.",k:"내 코는 엄마 코 닮았어",b:"I have my mother's ____.",a:'nose',sh:'"mother\'s nose" → [마더즈 노우즈]',
+ex:[{e:"I have my dad's eyes and my mom's smile.",k:"나는 아빠 눈이랑 엄마 미소를 닮았어"},{e:"She has her grandmother's hands — long fingers.",k:"그녀는 할머니 손을 닮았어 — 손가락이 길어"}],
+dl:["A: You look a lot like your mom!","B: I know. I have my mother's nose and her smile.","A: That's a good thing — she's beautiful.","B: Thanks, I'll tell her you said that!"]},
+{n:42,e:"I got a good deal.",k:"싸게 샀어",b:"I got a good ____.",a:'deal',sh:'"got a good deal" → deal에 강세: [가러 굿 딜]',
+ex:[{e:"I got a great deal on this laptop — it was 40% off.",k:"이 노트북 진짜 싸게 샀어 — 40% 할인이었어"},{e:"She got a really good deal on her apartment.",k:"그녀는 아파트를 정말 싸게 구했어"}],
+dl:["A: Nice jacket! That looks expensive.","B: I got a good deal. It was on clearance.","A: How much?","B: Twenty bucks. Can you believe it?"]}
+]},
+{d:22,w:5,ss:[
+{n:43,e:"You have sauce on your shirt.",k:"셔츠에 소스가 묻었어",b:"You have sauce on your _____.",a:'shirt',sh:'"sauce on your" → [쏘스 온 유어]',
+ex:[{e:"You have paint on your hands.",k:"손에 페인트 묻었어"},{e:"You have something on your face — right there.",k:"얼굴에 뭔가 묻었어 — 바로 거기"}],
+dl:["A: Ready to go? Let's head out.","B: Wait — you have sauce on your shirt.","A: What? Where?","B: Left side, near the collar. Here's a napkin."]},
+{n:44,e:"How long have you been together?",k:"둘이 만난 지 얼마나 됐어요?",b:"How long have you been ________?",a:'together',sh:'"have you been together" → [해뷰빈 투게더]',
+ex:[{e:"How long have you been working here?",k:"여기서 일한 지 얼마나 됐어요?"},{e:"How long have you been learning Korean?",k:"한국어 배운 지 얼마나 됐어요?"}],
+dl:["A: Is that your boyfriend over there?","B: Yeah, that's Minjun.","A: You two look so comfortable together! How long have you been together?","B: Almost three years now."]}
+]},
+{d:23,w:5,ss:[
+{n:45,e:"You are quite a photographer.",k:"너 사진 잘 찍더라",b:"You are quite a _____________.",a:'photographer',sh:'"quite a photographer" → [콰이러 포토그래퍼]',
+ex:[{e:"You are quite a cook! This is delicious.",k:"너 요리 진짜 잘하더라! 이거 맛있어"},{e:"He is quite a storyteller — you can listen to him for hours.",k:"그는 이야기를 정말 잘해 — 몇 시간이고 들을 수 있어"}],
+dl:["A: These are the photos from the trip!","B: Wow, these are stunning. You are quite a photographer.","A: I just got lucky with the lighting.","B: Don't be modest. These are really good."]},
+{n:46,e:"I rely on my phone's alarm to wake me up.",k:"휴대폰 알람 없으면 못 일어나",b:"I _____ on my phone's alarm to wake me up.",a:'rely',sh:'"rely on" → [릴라이 온]',
+ex:[{e:"I rely on coffee to get through the afternoon.",k:"오후를 버티려면 커피가 꼭 있어야 해"},{e:"She relies on her planner to stay organized.",k:"그녀는 플래너에 의존해서 정리 정돈을 해"}],
+dl:["A: What if your phone dies overnight?","B: I panic. I rely on my phone's alarm to wake me up.","A: You should get a backup alarm clock.","B: You're probably right."]}
+]},
+{d:24,w:5,ss:[
+{n:47,e:"When do you close?",k:"카페 몇 시까지 영업해요?",b:"When do you _____?",a:'close',sh:'"When do you close?" → close에 올라가는 억양',
+ex:[{e:"Excuse me, when do you close tonight?",k:"실례지만 오늘 몇 시까지 영업해요?"},{e:"Do you know when the pharmacy closes on Sundays?",k:"일요일에 약국 몇 시에 문 닫는지 알아?"}],
+dl:["A: Hi, I'm trying to get here after work. When do you close?","B: We're open until 9 p.m. on weekdays.","A: Perfect. I'll be there around 7.","B: Great, see you then!"]},
+{n:48,e:"Be your own boss.",k:"창업하세요",b:"Be your own ____.",a:'boss',sh:'"your own boss" → [유어 오운 보스]',
+ex:[{e:"Starting a freelance career lets you be your own boss.",k:"프리랜서로 일하면 자기 사업을 할 수 있어"},{e:"It's not easy, but being your own boss has its rewards.",k:"쉽지는 않지만 자기 사업을 하면 보람이 있어"}],
+dl:["A: I'm so tired of my manager micromanaging everything.","B: Have you thought about going freelance? Be your own boss.","A: I have, but it feels risky.","B: Everything good does at first."]}
+]},
+{d:25,w:5,ss:[
+{n:49,e:"Back then I was in the right place at the right time.",k:"당시에 운이 좋았어요",b:"Back then I was in the right place at the right ____.",a:'time',sh:'"right place at the right time" → 리듬 있게: [롸잇 플레이스 앳더 롸잇 타임]',
+ex:[{e:"I got the job because I was in the right place at the right time.",k:"그 일자리를 얻은 건 운이 좋아서야"},{e:"Success isn't always skill — sometimes it's being in the right place at the right time.",k:"성공이 항상 실력인 건 아니야 — 때로는 타이밍과 운이야"}],
+dl:["A: How did you end up working with that famous director?","B: Honestly, back then I was in the right place at the right time.","A: Luck plays such a big role sometimes.","B: It really does. I'm grateful for it."]},
+{n:50,e:"This is what we're gonna do.",k:"이렇게 해보자",b:"This is what we're gonna ___.",a:'do',sh:'"gonna do" → [가나 두]',
+ex:[{e:"Okay, this is what we're gonna do — split into two teams.",k:"좋아, 이렇게 하자 — 두 팀으로 나눠"},{e:"Listen up, this is what we're gonna do to fix the problem.",k:"잘 들어, 이 문제를 해결할 방법은 이거야"}],
+dl:["A: We're stuck. What do we do now?","B: Okay, this is what we're gonna do. You handle the client. I'll fix the bug.","A: And if that doesn't work?","B: Then we figure it out together."]}
+]},
+{d:26,w:6,ss:[
+{n:51,e:"My book comes out in September.",k:"내 책은 9월에 나와",b:"My book comes ___ in September.",a:'out',sh:'"comes out" → [컴즈 아웃]',
+ex:[{e:"The new album comes out next Friday.",k:"새 앨범이 다음 주 금요일에 나와"},{e:"Their second season comes out sometime this spring.",k:"그들의 시즌 2가 이번 봄 어느 시점에 나와"}],
+dl:["A: I heard you've been writing!","B: Yes! My book comes out in September.","A: What's it about?","B: Language learning and the science behind it."]},
+{n:52,e:"Let me show you why.",k:"그 이유를 설명해 드릴게요",b:"Let me ____ you why.",a:'show',sh:'"show you why" → [쇼유 와이]',
+ex:[{e:"You might think this is complicated. Let me show you why it's actually simple.",k:"복잡해 보일 수 있어. 실제로 얼마나 간단한지 보여줄게"},{e:"Don't give up yet. Let me show you why this approach works.",k:"아직 포기하지 마. 이 방법이 왜 효과적인지 보여줄게"}],
+dl:["A: I don't understand why we need to change the whole system.","B: Fair question. Let me show you why. Look at these numbers from last quarter.","A: Oh wow. That's a big difference."]}
+]},
+{d:27,w:6,ss:[
+{n:53,e:"Fewer people are having children.",k:"아이를 갖는 사람의 수가 줄고 있다",b:"_____ people are having children.",a:'Fewer',sh:'"Fewer people" → [퓨어 피플]',
+ex:[{e:"Fewer people are eating meat these days.",k:"요즘 고기를 먹는 사람이 줄고 있어"},{e:"Fewer students are choosing traditional four-year universities.",k:"4년제 대학을 선택하는 학생이 줄고 있어"}],
+dl:["A: Did you see the population report?","B: Yeah. Fewer people are having children these days.","A: It's a global trend, not just here.","B: I wonder what it'll look like in 20 years."]},
+{n:54,e:"I didn't like coffee until I was in my 30s.",k:"30대가 될 때까지 커피를 안 좋아했다",b:"I didn't like coffee _____ I was in my 30s.",a:'until',sh:'"until I was in my 30s" → [언틸 아이 워즈 인 마이 써티즈]',
+ex:[{e:"I didn't appreciate jazz until I was in my 20s.",k:"20대가 될 때까지 재즈의 좋음을 몰랐어"},{e:"She didn't enjoy reading until she found the right genre.",k:"그녀는 맞는 장르를 찾기 전까지 독서를 즐기지 않았어"}],
+dl:["A: You drink like five coffees a day!","B: I know. Funny thing is, I didn't like coffee until I was in my 30s.","A: What changed?","B: I started working late nights. That's what changed."]}
+]},
+{d:28,w:6,ss:[
+{n:55,e:"I get that a lot.",k:"그런 얘기 많이 들어요",b:"I get that a ___.",a:'lot',sh:'"get that a lot" → [겟 댓 어 랏]',
+ex:[{e:"People say I look like my sister. I get that a lot.",k:"내 언니랑 닮았다는 말을 많이 들어. 그런 얘기 자주 들어"},{e:"\"You're so calm under pressure.\" — Yeah, I get that a lot.",k:"\"당신은 압박감을 받아도 평온하네요\" — 네, 그런 얘기 많이 들어요"}],
+dl:["A: Has anyone ever told you that you look like a celebrity?","B: Ha, I get that a lot actually.","A: Which one?","B: I'd rather not say. It's not always a compliment."]},
+{n:56,e:"You will be the first one to know.",k:"제일 먼저 알려드릴게요",b:"You will be the _____ one to know.",a:'first',sh:'"first one to know" → [퍼스트 원 투 노우]',
+ex:[{e:"As soon as I make a decision, you will be the first one to know.",k:"결정하는 즉시 제일 먼저 알려줄게"},{e:"If anything changes, you'll be the first one to know.",k:"뭔가 바뀌면 제일 먼저 알려드릴게요"}],
+dl:["A: Did you decide whether you're moving to London?","B: Not yet, but you will be the first one to know.","A: I'm just excited for you either way.","B: Thanks. That means a lot."]}
+]},
+{d:29,w:6,ss:[
+{n:57,e:"Relationships take work.",k:"관계는 힘든 법이야",b:"Relationships take ____.",a:'work',sh:'"take work" → [테이크 웍]',
+ex:[{e:"Good friendships take work, especially long distance.",k:"좋은 우정도 노력이 필요해, 특히 멀리 떨어져 있으면"},{e:"Any meaningful relationship takes work and communication.",k:"의미 있는 모든 관계는 노력과 소통이 필요해"}],
+dl:["A: We've been fighting a lot lately. Is that normal?","B: Totally. Relationships take work. The key is how you work through it together.","A: That actually makes me feel better."]},
+{n:58,e:"I can't stick to anything very long.",k:"나 작심 3일이야",b:"I can't _____ to anything very long.",a:'stick',sh:'"stick to" → [스틱 투]',
+ex:[{e:"I've tried five different diets. I just can't stick to anything.",k:"다섯 가지 다이어트를 해봤어. 뭐든 계속하지 못해"},{e:"He can't stick to a workout routine for more than a week.",k:"그는 운동 루틴을 일주일 이상 유지하지 못해"}],
+dl:["A: Are you still doing that yoga app?","B: I stopped. I can't stick to anything very long.","A: What if you tried going to an actual class?","B: Being around people might actually help."]}
+]},
+{d:30,w:6,ss:[
+{n:59,e:"Good to know.",k:"알아두면 좋겠네요",b:"Good to ____.",a:'know',sh:'"Good to know" → 가볍게: [굿 투 노우]',
+ex:[{e:"The cafe closes early on Mondays. — Good to know.",k:"그 카페는 월요일에 일찍 문 닫아. — 알아두면 좋겠네요"},{e:"The parking is free after 6 p.m. — Oh, good to know!",k:"오후 6시 이후에는 주차가 무료예요. — 오, 알아두면 좋겠네요!"}],
+dl:["A: By the way, the elevator in this building is broken.","B: Good to know. I'll take the stairs.","A: It's only the second floor anyway.","B: Even better!"]},
+{n:60,e:"I don't have favorites.",k:"엄마는 누구 하나만 좋아하지 않아",b:"I don't have _________.",a:'favorites',sh:'"favorites" → [페이버릿츠]',
+ex:[{e:"Ask me which season I like best and I'll say I don't have favorites.",k:"어느 계절이 제일 좋냐고 물어보면 좋아하는 게 딱히 없다고 할 거야"},{e:"When it comes to food, I really don't have favorites.",k:"음식에 관해서는 정말 특별히 좋아하는 게 없어"}],
+dl:["A: Mom, who's your favorite — me or my sister?","B: I don't have favorites. I love you both equally.","A: Come on, just between us!","B: Nope. That question has no good answer."]}
+]},
+{d:31,w:7,ss:[
+{n:61,e:"I'm still working on it.",k:"아직 갈 길이 멀어요",b:"I'm still _______ on it.",a:'working',sh:'"working on it" → [워킹 온 잇]',
+ex:[{e:"The report isn't ready yet. I'm still working on it.",k:"보고서 아직 안 됐어. 아직 작업 중이야"},{e:"My Korean is okay, but I'm still working on it.",k:"한국어는 어느 정도 되는데 아직 갈 길이 멀어"}],
+dl:["A: Is the proposal done?","B: Not yet. I'm still working on it.","A: The meeting is in two hours.","B: I know. I know. I'll have it ready."]},
+{n:62,e:"That's not where the socks go.",k:"양말 거기 두지 말랬지",b:"That's not where the socks ___.",a:'go',sh:'"socks go" → go에 강세: [삭스 고]',
+ex:[{e:"That's not where the mugs go — they go on the left shelf.",k:"머그잔 거기 두지 마 — 왼쪽 선반이야"},{e:"Hey, that's not where the remote goes. Put it back on the table.",k:"리모컨 거기 두지 마. 테이블 위에 다시 놔줘"}],
+dl:["A: I put your laundry away for you!","B: Thanks! But… that's not where the socks go.","A: They all just seemed like drawer items to me.","B: Ha, fair enough. I'll sort them later."]}
+]},
+{d:32,w:7,ss:[
+{n:63,e:"I think we might be underdressed.",k:"우리 너무 대충 입고 온 거 같아",b:"I think we might be ____________.",a:'underdressed',sh:'"underdressed" → [언더드레스트]',
+ex:[{e:"Everyone here is in suits. I think we might be underdressed.",k:"다들 정장을 입고 있어. 우리 너무 대충 입고 온 것 같은데"},{e:"For a rooftop bar, I think I'm a little underdressed.",k:"루프탑 바 치고는 내가 좀 대충 입은 것 같아"}],
+dl:["A: Wow, this place is fancier than I expected.","B: I think we might be underdressed.","A: Should we leave and change?","B: No, let's just own it. Act confident."]},
+{n:64,e:"All the washing machines were taken. So I had to wait.",k:"세탁기가 전부 사용 중이라 기다려야 했어",b:"All the washing machines were _____.",a:'taken',sh:'"were taken" → [워 테이큰]',
+ex:[{e:"All the treadmills were taken, so I switched to the bike.",k:"러닝머신이 다 차 있어서 자전거로 바꿨어"},{e:"All the study rooms were taken, so I worked in the library.",k:"스터디룸이 다 사용 중이라 도서관에서 공부했어"}],
+dl:["A: Why did you get home so late?","B: I went to the laundromat, but all the washing machines were taken. So I had to wait almost an hour.","A: You should go earlier next time.","B: Yeah, lesson learned."]}
+]},
+{d:33,w:7,ss:[
+{n:65,e:"Honestly, I would rather be your age again.",k:"솔직히 다시 네 나이로 돌아가고 싶어",b:"Honestly, I would ______ be your age again.",a:'rather',sh:'"would rather be" → [우드 래더 비]',
+ex:[{e:"I would rather stay home tonight than go out in this cold.",k:"이 추위에 나가는 것보다 오늘 밤 집에 있는 게 나아"},{e:"She would rather walk than take the bus.",k:"그녀는 버스를 타는 것보다 걷는 걸 더 좋아해"}],
+dl:["A: Being 22 is so stressful though.","B: Honestly, I would rather be your age again.","A: Why? What was so good about it?","B: The freedom. And no back pain."]},
+{n:66,e:"I can tell when something's wrong.",k:"무슨 문제 있는 거 알아요",b:"I can ____ when something's wrong.",a:'tell',sh:'"can tell" → [캔 텔]',
+ex:[{e:"I can tell when you're tired just by looking at your eyes.",k:"눈만 봐도 네가 피곤한지 알 수 있어"},{e:"She can tell when a recipe is missing salt without even tasting it.",k:"그녀는 맛을 보지 않아도 레시피에 소금이 부족한지 알아"}],
+dl:["A: I'm fine, really.","B: You sure? I can tell when something's wrong.","A: Okay… I'm a little stressed about work.","B: Let's talk about it. I'm here."]}
+]},
+{d:34,w:7,ss:[
+{n:67,e:"I'm not familiar with these musicians.",k:"이 뮤지션들은 나 잘 몰라",b:"I'm not ________ with these musicians.",a:'familiar',sh:'"familiar with" → [퍼밀리어 윗]',
+ex:[{e:"I'm not familiar with this area. Do you know a good place to eat?",k:"이 동네는 잘 몰라. 맛집 아는 데 있어?"},{e:"He's not familiar with the new software yet. Give him some time.",k:"그는 아직 새 소프트웨어에 익숙하지 않아. 시간을 좀 줘"}],
+dl:["A: What do you think of the opening act?","B: Honestly, I'm not familiar with these musicians.","A: They're from Busan. Pretty indie.","B: They sound good though. I'll look them up."]},
+{n:68,e:"I don't mind helping out sometimes, but not all the time.",k:"가끔 도와주는 건 괜찮은데 매번 그러긴 좀 그렇다",b:"I don't ____ helping out sometimes.",a:'mind',sh:'"don\'t mind" → [돈 마인드]',
+ex:[{e:"I don't mind waiting, but this is getting a bit long.",k:"기다리는 건 괜찮은데, 이건 좀 너무 길어지네"},{e:"I don't mind sharing my notes, but you should start taking your own.",k:"노트 공유해줘도 괜찮은데, 이제 네 것을 직접 쓰는 게 좋겠어"}],
+dl:["A: Can you cover for me again this weekend?","B: I don't mind helping out sometimes, but not all the time. This is the third weekend in a row.","A: You're right. I'll figure something else out."]}
+]},
+{d:35,w:7,ss:[
+{n:69,e:"I didn't get the promotion. It went to someone else.",k:"승진을 못 했어. 다른 사람에게 넘어갔어",b:"I didn't get the _________.",a:'promotion',sh:'"promotion" → [프로모션]',
+ex:[{e:"I didn't get the apartment. It went to someone who offered more.",k:"그 아파트 못 구했어. 더 많이 제시한 사람에게 갔어"},{e:"The award didn't go to our team this year. It went to the marketing department.",k:"올해 상은 우리 팀이 못 받았어. 마케팅팀이 받았어"}],
+dl:["A: How did the review go?","B: I didn't get the promotion. It went to someone else.","A: I'm sorry. That's rough.","B: I'm disappointed, but I'll keep working at it."]},
+{n:70,e:"It's challenging, but I find it doable.",k:"어렵긴 하지만 할 만해",b:"It's challenging, but I find it _______.",a:'doable',sh:'"find it doable" → [파인딧 두어블]',
+ex:[{e:"Running a marathon is challenging, but I find it doable with training.",k:"마라톤은 어렵지만 훈련하면 할 만해"},{e:"The project timeline is tight, but we find it doable.",k:"프로젝트 일정이 빡빡하지만 우리는 할 수 있다고 생각해"}],
+dl:["A: Is the new curriculum too hard for the students?","B: It's challenging, but I find it doable with the right support.","A: What kind of support do they need?","B: More practice time and clearer instructions."]}
+]},
+{d:36,w:8,ss:[
+{n:71,e:"Is soy milk healthy?",k:"두유가 건강에 좋을까?",b:"Is soy milk _______?",a:'healthy',sh:'"soy milk healthy" → [쏘이 밀크 헬씨]',
+ex:[{e:"Is oat milk healthier than regular milk?",k:"귀리 우유가 일반 우유보다 더 건강해?"},{e:"Is it healthy to skip breakfast?",k:"아침을 거르는 게 건강에 좋아?"}],
+dl:["A: I've been switching from regular milk to soy.","B: Nice. Is soy milk healthy though?","A: It's got a lot of protein and no lactose.","B: Maybe I should try it too."]},
+{n:72,e:"We talked about my raise over lunch.",k:"점심 먹으면서 내 연봉 인상에 관해 얘기했다",b:"We talked about my raise _____ lunch.",a:'over',sh:'"over lunch" → [오버 런치]',
+ex:[{e:"We sorted out the whole plan over coffee.",k:"우리 커피 마시면서 계획을 다 정리했어"},{e:"They made the big decision over dinner.",k:"그들은 저녁 먹으면서 큰 결정을 했어"}],
+dl:["A: Did you ever bring up the salary issue?","B: Yeah! We talked about my raise over lunch today.","A: How did it go?","B: Really well. I think something good is coming."]}
+]},
+{d:37,w:8,ss:[
+{n:73,e:"It just comes naturally to me.",k:"그냥 타고난 거 같아",b:"It just comes _________ to me.",a:'naturally',sh:'"comes naturally" → [컴즈 내추럴리]',
+ex:[{e:"Making people laugh just comes naturally to her.",k:"사람들을 웃기는 게 그녀에게는 그냥 자연스럽게 나와"},{e:"Coding doesn't come naturally to everyone — it takes practice.",k:"코딩이 모두에게 타고난 건 아니야 — 연습이 필요해"}],
+dl:["A: You speak in front of crowds so easily!","B: It just comes naturally to me, I guess.","A: I get so nervous. Any tips?","B: Just talk to the audience like you're talking to one person."]},
+{n:74,e:"I just wanted to have a quick chat before you had to work.",k:"너 출근하기 전에 잠깐 얘기하고 싶어서",b:"I just wanted to have a quick ____ before you had to work.",a:'chat',sh:'"quick chat" → [퀵 챗]',
+ex:[{e:"I just wanted to check in before the weekend.",k:"주말 전에 잠깐 안부 전하고 싶었어"},{e:"I just wanted to make sure you got home safe.",k:"집에 잘 들어갔는지 확인하고 싶었어"}],
+dl:["A: Hey, do you have a minute?","B: I'm heading into a meeting soon.","A: I know. I just wanted to have a quick chat before you had to work.","B: Sure, walk with me."]}
+]},
+{d:38,w:8,ss:[
+{n:75,e:"Not surprisingly, all of the tables at this Starbucks are taken.",k:"역시나 이 스타벅스도 자리가 하나도 없네",b:"Not ___________, all of the tables at this Starbucks are taken.",a:'surprisingly',sh:'"not surprisingly" → [낫 써프라이징리]',
+ex:[{e:"Not surprisingly, the popular brunch spot has a two-hour wait.",k:"놀랍지도 않게, 그 인기 있는 브런치 가게는 두 시간을 기다려야 해"},{e:"Not surprisingly, tickets sold out within minutes.",k:"당연하게도 티켓은 몇 분 만에 매진됐어"}],
+dl:["A: There's no seat anywhere in this whole mall.","B: Not surprisingly — it's a holiday weekend.","A: We should've come earlier.","B: Or just stayed home. My couch is always available."]},
+{n:76,e:"This just wasn't part of our plan.",k:"이건 우리 계획에 없던 일이었어",b:"This just wasn't part of our ____.",a:'plan',sh:'"part of our plan" → [파트 어브 아워 플랜]',
+ex:[{e:"Getting sick right before the trip wasn't part of our plan.",k:"여행 바로 전에 아플 줄은 계획에 없었어"},{e:"This wasn't part of the original plan, but I think it's better this way.",k:"원래 계획에는 없었는데 이게 더 나은 것 같아"}],
+dl:["A: The venue cancelled on us last minute.","B: What? This just wasn't part of our plan.","A: I know. We need to find a backup fast.","B: Let me make some calls."]}
+]},
+{d:39,w:8,ss:[
+{n:77,e:"Something's wrong with my sandwich.",k:"샌드위치가 이상하다",b:"Something's _____ with my sandwich.",a:'wrong',sh:'"something\'s wrong with" → [썸띵즈 롱 윗]',
+ex:[{e:"Something's wrong with my laptop — it keeps freezing.",k:"노트북에 뭔가 문제가 있어 — 계속 멈춰"},{e:"Something seems wrong with the car. It's making a weird noise.",k:"차에 뭔가 문제가 있는 것 같아. 이상한 소리가 나"}],
+dl:["A: How's your sandwich?","B: I don't know. Something's wrong with it.","A: What does it taste like?","B: Kind of sour. I think the avocado is bad."]},
+{n:78,e:"I could eat that every day.",k:"매일 먹을 수도 있겠어요 (너무 맛있어서)",b:"I _____ eat that every day.",a:'could',sh:'"could eat that" → [쿠딧 댓]',
+ex:[{e:"This banana bread is so good. I could eat this every day.",k:"이 바나나 브레드 너무 맛있어. 매일 먹을 수 있겠어"},{e:"If pasta counted as health food, I could eat it every day.",k:"파스타가 건강식이면 매일 먹을 수 있을 것 같아"}],
+dl:["A: Try this. It's the restaurant's signature dish.","B: Oh wow. I could eat that every day.","A: Right? It's the garlic butter that makes it.","B: I need to come here every week."]}
+]},
+{d:40,w:8,ss:[
+{n:79,e:"I'm through with work at 5 p.m.",k:"나는 오후 5시에 일을 마쳐",b:"I'm _______ with work at 5 p.m.",a:'through',sh:'"through with work" → [쓰루 윗 웍]',
+ex:[{e:"I'm through with the report — finally.",k:"드디어 보고서 다 끝냈어"},{e:"Are you through with the printer? I need to use it.",k:"프린터 다 쓴 거야? 나도 써야 해서"}],
+dl:["A: When can we meet today?","B: I'm through with work at 5 p.m. Is that too late?","A: Perfect. Let's grab dinner after.","B: Sounds like a plan."]},
+{n:80,e:"You didn't clean up after your dog.",k:"개 뒤처리를 안 하셨네요",b:"You didn't clean up _____ your dog.",a:'after',sh:'"clean up after" → [클린 업 애프터]',
+ex:[{e:"Please clean up after your kids in the play area.",k:"놀이 공간에서 아이들 뒷정리 해주세요"},{e:"I always clean up after myself at the gym.",k:"나는 항상 헬스장에서 내 뒷정리를 해"}],
+dl:["A: Hey, excuse me!","B: Yes?","A: You didn't clean up after your dog back there.","B: Oh, I'm so sorry. I didn't have a bag on me.","A: Here, I have an extra one."]}
+]},
+{d:41,w:9,ss:[
+{n:81,e:"I'll do everything I can to make this project a success.",k:"이 프로젝트가 성공하도록 최선을 다할게",b:"I'll do __________ I can to make this project a success.",a:'everything',sh:'"everything I can" → [에브리띵 아이 캔]',
+ex:[{e:"I'll do everything I can to be ready by Friday.",k:"금요일까지 준비가 되도록 최선을 다할게"},{e:"She said she would do everything she could to help.",k:"그녀는 도울 수 있는 모든 걸 하겠다고 했어"}],
+dl:["A: This contract is really important for the company.","B: I know. I'll do everything I can to make this project a success.","A: That's all we can ask for.","B: I won't let you down."]},
+{n:82,e:"That video is so relatable.",k:"그 영상 진짜 공감된다",b:"That video is so _________.",a:'relatable',sh:'"so relatable" → [소 릴레이터블]',
+ex:[{e:"That character is so relatable — she reminds me of myself at 25.",k:"그 캐릭터 너무 공감돼 — 25살 때 나 같아"},{e:"His content is really relatable for people in their 30s.",k:"그의 콘텐츠는 30대에게 정말 공감이 가"}],
+dl:["A: Did you see that video about office culture?","B: The one about pretending to be busy? So relatable.","A: Right? I was laughing the whole time.","B: Sometimes you laugh because it's too true."]}
+]},
+{d:42,w:9,ss:[
+{n:83,e:"Do they all cost the same?",k:"전부 가격이 같나요?",b:"Do they all ____ the same?",a:'cost',sh:'"cost the same" → [코스트 더 세임]',
+ex:[{e:"Do all the sizes cost the same, or does the large cost more?",k:"사이즈 상관없이 다 같은 가격이에요, 아니면 라지가 더 비싸요?"},{e:"Do these two subscription plans cost the same?",k:"이 두 가지 구독 플랜이 같은 가격이에요?"}],
+dl:["A: I'm looking at these three prints.","B: Do they all cost the same?","A: The small and medium are the same, but the large is extra.","B: I'll go with the medium then."]},
+{n:84,e:"I was going through some things and I came across this.",k:"뭘 좀 찾다가 이걸 발견했어",b:"I came ______ this while going through some things.",a:'across',sh:'"came across" → [케임 어크로스]',
+ex:[{e:"I was going through old emails and I came across your message.",k:"오래된 이메일을 찾다가 네 메시지를 발견했어"},{e:"She was going through her closet and came across her old journal.",k:"그녀는 옷장을 정리하다가 오래된 일기장을 발견했어"}],
+dl:["A: What's that photo you're holding?","B: I was going through some old boxes and I came across this.","A: Is that us at summer camp?!","B: Yeah! I totally forgot this existed."]}
+]},
+{d:43,w:9,ss:[
+{n:85,e:"Can we have the room for a moment?",k:"잠깐 자리 좀 비켜 줄래요",b:"Can we have the ____ for a moment?",a:'room',sh:'"have the room" → [해브 더 룸]',
+ex:[{e:"Could we have the room for a few minutes? We need to discuss something privately.",k:"잠깐 자리를 비워줄 수 있을까요? 따로 얘기할 게 있어서요"},{e:"Do you mind if we have the room? This won't take long.",k:"자리 좀 비워줄 수 있어? 오래 안 걸려"}],
+dl:["A: Can we have the room for a moment?","B: Of course. We'll wait outside.","A: Thank you. We'll be quick.","B: Take your time."]},
+{n:86,e:"This isn't from IKEA, is it?",k:"이거 이케아 가구 아니지?",b:"This isn't ____ IKEA, is it?",a:'from',sh:'"isn\'t from IKEA" → [이즌트 프럼 아이키아]',
+ex:[{e:"This isn't from the sale rack, is it? It looks expensive.",k:"이거 세일 상품 아니지? 비싸 보이는데"},{e:"This bread isn't from the supermarket, is it? It's amazing.",k:"이 빵 마트에서 산 거 아니지? 너무 맛있어"}],
+dl:["A: This bookshelf is beautiful.","B: Thanks!","A: This isn't from IKEA, is it?","B: No, I found it at a vintage market.","A: That explains it. It has such great quality."]}
+]},
+{d:44,w:9,ss:[
+{n:87,e:"Is Netflix showing F1 races or something?",k:"넷플릭스에서 F1 경기 같은 것도 보여 줘?",b:"Is Netflix _______ F1 races or something?",a:'showing',sh:'"showing F1" → [쇼잉 에프원]',
+ex:[{e:"Is Coupang Play showing the Premier League this season or something?",k:"쿠팡플레이에서 이번 시즌 프리미어 리그 보여주나?"},{e:"Is Disney+ showing any new Marvel content or something?",k:"디즈니플러스에서 새 마블 콘텐츠 뭐 보여줘?"}],
+dl:["A: You've been watching TV all day. What's on?","B: Is Netflix showing F1 races or something? I keep seeing ads.","A: Yeah! They have Drive to Survive.","B: Oh, is that the documentary series?"]},
+{n:88,e:"I don't follow sports.",k:"스포츠에 관심 없어",b:"I don't ______ sports.",a:'follow',sh:'"follow sports" → [팔로우 스포츠]',
+ex:[{e:"I don't follow baseball, so I can't really talk about it.",k:"야구를 관심 있게 보지 않아서 얘기하기가 좀 어려워"},{e:"She doesn't follow politics closely, but she always votes.",k:"그녀는 정치를 꼼꼼히 따라가진 않지만 항상 투표는 해"}],
+dl:["A: Did you watch the game last night?","B: I don't follow sports, sorry.","A: Not even a little?","B: I tried, but I could never get into it."]}
+]},
+{d:45,w:9,ss:[
+{n:89,e:"I thought hard about what to say, but nothing came to mind.",k:"무슨 말을 해야 할지 한참 고민했는데 딱히 떠오르지 않았다",b:"I thought ____ about what to say, but nothing came to mind.",a:'hard',sh:'"thought hard" → [쏫 하드]',
+ex:[{e:"I thought hard about it but nothing came to mind. So I just went with my gut.",k:"열심히 생각해봤는데 아무것도 떠오르지 않아서 그냥 느낌대로 했어"},{e:"She thought hard about the answer, but her mind went blank.",k:"그녀는 답을 열심히 생각했지만 머릿속이 텅 비었어"}],
+dl:["A: What did you say when she told you?","B: Honestly, I thought hard about what to say, but nothing came to mind.","A: So what did you do?","B: I just gave her a hug. Sometimes that's enough."]},
+{n:90,e:"Is it right that this app is free to use?",k:"이 앱 무료로 쓸 수 있는 거 맞아?",b:"Is it _____ that this app is free to use?",a:'right',sh:'"came to mind" → [케임 투 마인드]',
+ex:[{e:"Is it right that the museum is free on Sundays?",k:"그 박물관이 일요일에 무료라는 거 맞아요?"},{e:"Is it right that they're closing the branch next month?",k:"그 지점이 다음 달에 문을 닫는다는 게 맞아요?"}],
+dl:["A: I heard this language app is completely free.","B: Is it right that this app is free to use? There's no subscription?","A: Yeah, fully free. No hidden fees.","B: That's amazing. Let me download it right now."]}
+]},
+{d:46,w:10,ss:[
+{n:91,e:"You can't refreeze this — it will go bad.",k:"이거 다시 얼리면 안 돼 — 상할 거야",b:"You can't refreeze this — it will go ____.",a:'bad',sh:'"go bad" → [고 배드]',
+ex:[{e:"If you leave it out too long, it will go bad.",k:"너무 오래 밖에 두면 상할 거야"},{e:"This sushi will go bad by tomorrow if you don't eat it.",k:"이 스시 안 먹으면 내일이면 상할 거야"}],
+dl:["A: I didn't finish the chicken. Can I freeze the rest?","B: You can't refreeze this — it will go bad. It was already frozen once.","A: Oh, I didn't know that. I'll just eat it tomorrow then.","B: Just make sure you do it tomorrow!"]},
+{n:92,e:"I want to make sure I don't have any food in my teeth.",k:"이 사이에 뭐 낀 거 없나 보려고",b:"I want to make sure I don't have any food in my _____.",a:'teeth',sh:'"in my teeth" → [인 마이 티스]',
+ex:[{e:"I want to make sure I have all the documents before the interview.",k:"면접 전에 서류를 다 챙겼는지 확인하고 싶어"},{e:"She wanted to make sure the door was locked before leaving.",k:"그녀는 떠나기 전에 문이 잠겼는지 확인하고 싶었어"}],
+dl:["A: We're about to go in. You ready?","B: One sec — I want to make sure I don't have any food in my teeth.","A: You look fine!","B: You'd tell me if I didn't, right?","A: ...Probably."]}
+]},
+{d:47,w:10,ss:[
+{n:93,e:"That's a good one.",k:"완전 웃겨서 빵 터졌다 / 믿기 어렵다!",b:"That's a good ____.",a:'one',sh:'"That\'s a good one" → 가볍게 웃으며: [댓츠 어 굿 원]',
+ex:[{e:"A: \"I told my boss I was late because of traffic.\" B: \"In Seoul at 2 p.m.? That's a good one.\"",k:"\"교통 체증으로 늦었다고 했어\" / \"서울에서 오후 2시에? 말도 안 되는 소리!\""},{e:"A: \"I'm definitely waking up at 6 to exercise.\" B: \"Ha! That's a good one.\"",k:"\"내일 6시에 일어나서 운동할 거야\" / \"그래, 그래!\""}],
+dl:["A: Why did the scarecrow win an award?","B: Why?","A: Because he was outstanding in his field.","B: Ha! That's a good one.","A: I've been saving that joke all week."]},
+{n:94,e:"The room comes with free wifi and breakfast.",k:"와이파이와 조식은 객실 요금에 포함돼 있어요",b:"The room _____ with free wifi and breakfast.",a:'comes',sh:'"comes with" → [컴즈 윗]',
+ex:[{e:"The laptop comes with a free one-year warranty.",k:"이 노트북은 1년 무료 보증이 포함돼 있어"},{e:"This phone plan comes with unlimited data and international calls.",k:"이 요금제는 무제한 데이터와 국제 전화가 포함돼 있어"}],
+dl:["A: Is this hotel expensive?","B: It's mid-range, but the room comes with free wifi and breakfast.","A: Oh, that's actually a good deal then.","B: That's what I thought. It balances out."]}
+]},
+{d:48,w:10,ss:[
+{n:95,e:"Sometimes I find myself staring at my phone screen for too long.",k:"가끔 나도 모르게 핸드폰 화면만 한참 들여다보고 있어",b:"Sometimes I find ______ staring at my phone screen for too long.",a:'myself',sh:'"find myself staring" → [파인드 마이쎌프 스테어링]',
+ex:[{e:"I often find myself humming the same song all day.",k:"나는 하루 종일 같은 노래를 흥얼거리고 있는 나 자신을 자주 발견해"},{e:"She found herself crying at a commercial the other day.",k:"그녀는 얼마 전에 광고를 보다가 나도 모르게 울고 있었어"}],
+dl:["A: I told myself I'd stop doom-scrolling, but...","B: Same. I find myself staring at my phone screen for too long every night.","A: What worked for you?","B: Honestly? Leaving my phone in the other room."]},
+{n:96,e:"He is very passionate about organizing.",k:"그는 정리의 진심이야",b:"He is very __________ about organizing.",a:'passionate',sh:'"passionate about" → [패셔닛 어바웃]',
+ex:[{e:"She is very passionate about sustainable fashion.",k:"그녀는 지속 가능한 패션에 진심이야"},{e:"My coworker is incredibly passionate about data visualization.",k:"내 동료는 데이터 시각화에 엄청 진심이야"}],
+dl:["A: Have you met the new team member?","B: Yes! He is very passionate about organizing systems.","A: Is that… a good thing for the team?","B: Our shared drive has never looked so clean."]}
+]},
+{d:49,w:10,ss:[
+{n:97,e:"We managed to get tickets for the Seoul Jazz Festival.",k:"서울 재즈 페스티벌 티켓을 겨우 구했어",b:"We _______ to get tickets for the Seoul Jazz Festival.",a:'managed',sh:'"managed to get" → [매니지드 투 겟]',
+ex:[{e:"I managed to finish the presentation right before the deadline.",k:"마감 직전에 간신히 발표 준비를 마쳤어"},{e:"She managed to stay calm even when everything went wrong.",k:"모든 게 잘못돼도 그녀는 겨우 침착함을 유지했어"}],
+dl:["A: Did you get tickets for the concert?","B: We managed to get them just in time. They sold out right after.","A: Lucky! How did you do it?","B: We had three phones running at once."]},
+{n:98,e:"I felt really tired today for some reason.",k:"이상하게 오늘따라 피곤했다",b:"I felt really tired today for some ______.",a:'reason',sh:'"for some reason" → [포 썸 리즌]',
+ex:[{e:"I've been really hungry all day for some reason.",k:"이상하게 오늘 하루 종일 배가 고파"},{e:"For some reason, I keep thinking about that conversation we had last week.",k:"왜인지 모르겠는데 지난주에 나눈 그 대화가 계속 생각나"}],
+dl:["A: You look a bit out of it today.","B: I felt really tired today for some reason. I slept eight hours!","A: Could be the weather. It gets to some people.","B: Maybe. I just need more coffee."]}
+]},
+{d:50,w:10,ss:[
+{n:99,e:"I would like to go to Costco. The thing is, I think they are closed this weekend.",k:"코스트코 가고 싶은데, 문제는 이번 주말에 문을 안 여는 것 같아",b:"The thing ___, I think they are closed this weekend.",a:'is',sh:'"The thing is" → [더 띵 이즈] — 자연스럽게',
+ex:[{e:"I'd love to help. The thing is, I already have plans.",k:"도와주고 싶어. 근데 문제는 이미 약속이 있어"},{e:"It's a great idea. The thing is, we don't have the budget for it.",k:"좋은 아이디어야. 근데 문제는 예산이 없어"}],
+dl:["A: Want to try that new restaurant tonight?","B: I'd love to. The thing is, I'm trying to save money this month.","A: How about we just split an appetizer?","B: Now that I can do."]},
+{n:100,e:"We usually use Zipcar, which is amazing.",k:"보통 집카를 이용하는데 진짜 좋더라",b:"We usually use Zipcar, which is _______.",a:'amazing',sh:'"which is amazing" → [위치 이즈 어메이징]',
+ex:[{e:"We usually meet at the café on the corner, which is always cozy.",k:"우리는 보통 모퉁이 카페에서 만나는데 거기가 항상 아늑해"},{e:"I take the express bus to work, which saves me 30 minutes.",k:"나는 출근할 때 급행 버스를 타는데 30분을 절약해줘"}],
+dl:["A: How do you guys get around the city without a car?","B: We usually use Zipcar, which is amazing. You just book it on the app.","A: Is it expensive?","B: Not really. And you only pay when you need it.","A: That's so much better than owning a car here."]}
+]}
+];
+
+// ─────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────
+let currentDay = 1;
+let state = {completed:{}, writings:{}, blankInputs:{}, streak:0, lastStudied:null};
+
+function loadState(){
+  try{ const s=localStorage.getItem('engBrain100'); if(s) state=JSON.parse(s); }catch(e){}
+  updateStreak();
+}
+function saveState(){
+  try{ localStorage.setItem('engBrain100',JSON.stringify(state)); }catch(e){}
+}
+function updateStreak(){
+  const today=new Date().toDateString();
+  if(state.lastStudied===today) return;
+  const yesterday=new Date(Date.now()-86400000).toDateString();
+  if(state.lastStudied===yesterday) state.streak=(state.streak||0)+1;
+  else if(state.lastStudied!==today) state.streak=1;
+  state.lastStudied=today;
+  saveState();
+}
+
+// ─────────────────────────────────────────────
+// SESSION MAP  (50 학습 + 9 복습 = 59 세션)
+// 세션 1-5  → DAYS[0-4]  학습
+// 세션 6    → 복습 Week1
+// 세션 7-11 → DAYS[5-9]  학습
+// 세션 12   → 복습 Week2
+// ...
+// 세션 49-53→ DAYS[40-44] 학습
+// 세션 54   → 복습 Week9
+// 세션 55-59→ DAYS[45-49] 학습
+// ─────────────────────────────────────────────
+const TOTAL_SESSIONS = 59;
+
+function getSessionInfo(s){
+  if(s <= 54){
+    const wb  = Math.ceil(s/6);
+    const pos = ((s-1)%6)+1;
+    if(pos===6) return {type:'review', weekNum:wb, startDayIdx:(wb-1)*5, endDayIdx:wb*5-1};
+    return {type:'learn', dayIdx:(wb-1)*5+(pos-1)};
+  }
+  return {type:'learn', dayIdx: s-10}; // s=55→45, s=59→49
+}
+
+function getPrevLearnDay(session){
+  for(let s=session-1; s>=1; s--){
+    const info=getSessionInfo(s);
+    if(info.type==='learn') return DAYS[info.dayIdx];
+  }
+  return null;
+}
+
+// ─────────────────────────────────────────────
+// RENDER
+// ─────────────────────────────────────────────
+function render(){
+  const sInfo=getSessionInfo(currentDay);
+  const isWeeklyReview=sInfo.type==='review';
+  const day=isWeeklyReview?null:DAYS[sInfo.dayIdx];
+  const doneCount=Object.keys(state.completed).length;
+  document.getElementById('streakNum').textContent=state.streak||0;
+  document.getElementById('doneNum').textContent=doneCount+'/'+TOTAL_SESSIONS;
+  document.getElementById('progressFill').style.width=(doneCount/TOTAL_SESSIONS*100)+'%';
+  if(isWeeklyReview){
+    document.getElementById('weekBadge').textContent='Week '+sInfo.weekNum+' 종합 복습';
+  } else {
+    document.getElementById('weekBadge').textContent='Week '+day.w+' — '+WEEKS[day.w-1];
+  }
+  document.getElementById('prevBtn').disabled=currentDay===1;
+  document.getElementById('nextBtn').disabled=currentDay===TOTAL_SESSIONS;
+
+  // day select
+  const sel=document.getElementById('daySelect');
+  sel.innerHTML='';
+  for(let s=1;s<=TOTAL_SESSIONS;s++){
+    const info=getSessionInfo(s);
+    const opt=document.createElement('option');
+    opt.value=s;
+    const done=state.completed[s]?'✅ ':'';
+    if(info.type==='review'){
+      opt.textContent=done+'🔄 복습 Week '+info.weekNum;
+    } else {
+      opt.textContent=done+'Day '+(info.dayIdx+1);
+    }
+    if(s===currentDay) opt.selected=true;
+    sel.appendChild(opt);
+  }
+
+  // day dots
+  const dots=document.getElementById('dayDots');
+  dots.innerHTML='';
+  for(let s=1;s<=TOTAL_SESSIONS;s++){
+    const info=getSessionInfo(s);
+    const div=document.createElement('div');
+    const cls=state.completed[s]?'done':s===currentDay?'current':'todo';
+    div.className='day-dot '+cls;
+    if(info.type==='review'){
+      div.textContent='R'+info.weekNum;
+      div.style.fontSize='.62rem';
+      div.style.background=cls==='done'?'#d1fae5':cls==='current'?'#7c3aed':'#f3f0ff';
+      div.style.color=cls==='done'?'#065f46':cls==='current'?'#fff':'#8b5cf6';
+      div.style.borderColor=cls==='done'?'#6ee7b7':cls==='current'?'#7c3aed':'#ddd6fe';
+    }
+    div.onclick=()=>{goToDay(s);};
+    dots.appendChild(div);
+  }
+
+  // sentences
+  const container=document.getElementById('dayContent');
+  container.innerHTML='';
+
+  // ── 주간 복습 카드 ──
+  if(isWeeklyReview){
+    const weekNum      = sInfo.weekNum;
+    const startDay     = sInfo.startDayIdx + 1;
+    const endDay       = sInfo.endDayIdx + 1;
+    const prevWeekDays = DAYS.slice(sInfo.startDayIdx, sInfo.endDayIdx+1);
+    const allSents = [];
+    prevWeekDays.forEach(d => d.ss.forEach(s => allSents.push(s)));
+
+    const wrevKey = 'wrev-'+currentDay;
+    const wr = (state.wreviews && state.wreviews[wrevKey]) || {};
+
+    // score calc helper
+    function wrScore(round){
+      let done=0, ok=0;
+      allSents.forEach((_,i)=>{ const e=wr['r'+round+'-'+i]; if(e&&e.d){done++;if(e.c)ok++;} });
+      return {done,ok,total:allSents.length};
+    }
+
+    // get dialogue context line (first line NOT containing the target sentence)
+    function getCtx(s){
+      for(const line of s.dl){
+        if(!line.toLowerCase().includes(s.e.toLowerCase().slice(0,10))) return line;
+      }
+      return s.dl[0];
+    }
+
+    function buildScoreBar(round){
+      const sc = wrScore(round);
+      if(!sc.done) return '';
+      const pct = Math.round(sc.ok/sc.total*100);
+      return `<div class="wrev-score-bar">
+        <span class="wrev-score-txt">${sc.ok}/${sc.total} 정답</span>
+        <div class="wrev-prog"><div class="wrev-prog-fill" style="width:${pct}%"></div></div>
+        <span class="wrev-score-txt">${pct}%</span>
+      </div>`;
+    }
+
+    // round 1: 한→영
+    let r1Html = buildScoreBar(1);
+    allSents.forEach((s,i)=>{
+      const e = wr['r1-'+i]||{};
+      const ic = e.d?(e.c?'wc':'ww'):'';
+      const rc = e.d?(e.c?'wrok':'wrng'):'';
+      const rt = e.d?(e.c?'✅ 정확해요!':`❌ 정답: <strong>${s.e}</strong>`):'';
+      r1Html += `<div class="wrev-item">
+        <div class="wrev-badge">문장 ${s.n}</div>
+        <div class="wrev-prompt">🇰🇷 ${s.k}</div>
+        <textarea class="wrev-inp ${ic}" id="wr1-${i}" rows="2"
+          placeholder="영어 문장을 써보세요..." autocomplete="off" autocorrect="off" spellcheck="false">${e.v||''}</textarea>
+        <div class="wrev-actions">
+          <button class="wrev-check-btn" onclick="checkWR(1,${i},'${s.e.replace(/'/g,"\\'").replace(/"/g,'&quot;')}')">확인</button>
+          <button class="wrev-reveal-btn" onclick="revealWR(1,${i},'${s.e.replace(/'/g,"\\'").replace(/"/g,'&quot;')}')">정답 보기</button>
+        </div>
+        <div class="wrev-result ${rc}" id="wrr1-${i}">${rt}</div>
+      </div>`;
+    });
+
+    // round 2: 상황 카드 주관식
+    let r2Html = buildScoreBar(2);
+    allSents.forEach((s,i)=>{
+      const e = wr['r2-'+i]||{};
+      const ic = e.d?(e.c?'wc':'ww'):'';
+      const rc = e.d?(e.c?'wrok':'wrng'):'';
+      const rt = e.d?(e.c?'✅ 정확해요!':`❌ 정답: <strong>${s.e}</strong>`):'';
+      const ctx = getCtx(s);
+      r2Html += `<div class="wrev-item">
+        <div class="wrev-badge">상황 카드 ${i+1}</div>
+        <div class="wrev-context-label">💬 대화 상황</div>
+        <div class="wrev-context">${ctx}</div>
+        <div class="wrev-sub">이 상황에서 어떤 영어 표현을 쓸까요?</div>
+        <textarea class="wrev-inp ${ic}" id="wr2-${i}" rows="2"
+          placeholder="영어 문장을 써보세요..." autocomplete="off" autocorrect="off" spellcheck="false">${e.v||''}</textarea>
+        <div class="wrev-actions">
+          <button class="wrev-check-btn" onclick="checkWR(2,${i},'${s.e.replace(/'/g,"\\'").replace(/"/g,'&quot;')}')">확인</button>
+          <button class="wrev-reveal-btn" onclick="revealWR(2,${i},'${s.e.replace(/'/g,"\\'").replace(/"/g,'&quot;')}')">정답 보기</button>
+        </div>
+        <div class="wrev-result ${rc}" id="wrr2-${i}">${rt}</div>
+      </div>`;
+    });
+
+    const wrevCard = document.createElement('div');
+    wrevCard.className = 'wrev-card';
+    wrevCard.innerHTML = `
+      <div class="wrev-header">
+        <div class="wrev-header-top">
+          <div class="wrev-header-icon">🗓️</div>
+          <div class="wrev-header-title">Week ${weekNum} 종합 복습 — Day ${startDay}~${endDay} (10문장)</div>
+        </div>
+        <div class="wrev-header-sub">1단계: 한→영 번역 &nbsp;→&nbsp; 2단계: 상황 보고 문장 쓰기</div>
+      </div>
+      <div class="wrev-tabs">
+        <button class="wrev-tab active" id="wrtab-1" onclick="switchWrTab(1)">1단계 — 한→영 번역</button>
+        <button class="wrev-tab" id="wrtab-2" onclick="switchWrTab(2)">2단계 — 상황 카드</button>
+      </div>
+      <div id="wr-pane-1" class="wrev-pane active">${r1Html}</div>
+      <div id="wr-pane-2" class="wrev-pane">${r2Html}</div>`;
+    container.appendChild(wrevCard);
+
+    // attach input → autosave
+    allSents.forEach((_,i)=>{
+      [1,2].forEach(round=>{
+        const inp = document.getElementById('wr'+round+'-'+i);
+        if(!inp) return;
+        inp.addEventListener('input',()=>{
+          if(!state.wreviews) state.wreviews={};
+          if(!state.wreviews[wrevKey]) state.wreviews[wrevKey]={};
+          const k='r'+round+'-'+i;
+          if(!state.wreviews[wrevKey][k]) state.wreviews[wrevKey][k]={};
+          state.wreviews[wrevKey][k].v = inp.value;
+          saveState();
+        });
+      });
+    });
+  }
+
+  if(!isWeeklyReview){
+  // ── 복습 카드 (이전 학습 세션 문장 한→영 번역) ──
+  const prevDay = getPrevLearnDay(currentDay);
+  if(prevDay){
+    const reviewCard = document.createElement('div');
+    reviewCard.className = 'review-card';
+    const reviewKey = 'review-'+currentDay;
+    const savedReview = (state.reviews && state.reviews[reviewKey]) || {};
+
+    let itemsHtml = '';
+    prevDay.ss.forEach((s, ri) => {
+      const savedVal = savedReview['i'+ri] || '';
+      const savedDone = savedReview['d'+ri] || false;
+      const savedCorrect = savedReview['c'+ri];
+      const inpClass = savedDone ? (savedCorrect ? 'r-correct' : 'r-wrong') : '';
+      const resultClass = savedDone ? (savedCorrect ? 'ok' : 'ng') : '';
+      const resultText = savedDone
+        ? (savedCorrect
+            ? '✅ 정확해요!'
+            : `❌ 정답: <strong>${s.e}</strong>`)
+        : '';
+      itemsHtml += `
+        <div class="review-item">
+          <div class="review-num">${s.n}</div>
+          <div class="review-kr">🇰🇷 <span>${s.k}</span></div>
+          <div class="review-input-wrap">
+            <textarea class="review-inp ${inpClass}" id="ri-${ri}" rows="2"
+              placeholder="영어로 써보세요..."
+              autocomplete="off" autocorrect="off" spellcheck="false">${savedVal}</textarea>
+          </div>
+          <div class="review-actions">
+            <button class="review-check-btn" onclick="checkReview(${ri},'${s.e.replace(/'/g,"\\'")}')">확인</button>
+            <button class="review-reveal-btn" onclick="revealReview(${ri},'${s.e.replace(/'/g,"\\'")}')">정답 보기</button>
+          </div>
+          <div class="review-result ${resultClass}" id="rr-${ri}">${resultText}</div>
+        </div>`;
+    });
+
+    reviewCard.innerHTML = `
+      <div class="review-header">
+        <div class="review-header-icon">🔄</div>
+        <div class="review-header-text">전날 복습 — Day ${prevDay.ss[0].n}·${prevDay.ss[1].n}</div>
+        <div class="review-header-sub">한국어 → 영어로 써보세요</div>
+      </div>
+      <div class="review-body">${itemsHtml}</div>`;
+    container.appendChild(reviewCard);
+
+    // save review textarea on input
+    prevDay.ss.forEach((s, ri) => {
+      const inp = document.getElementById('ri-'+ri);
+      if(inp) inp.addEventListener('input', () => {
+        if(!state.reviews) state.reviews={};
+        if(!state.reviews[reviewKey]) state.reviews[reviewKey]={};
+        state.reviews[reviewKey]['i'+ri] = inp.value;
+        saveState();
+      });
+    });
+  }
+
+  day.ss.forEach((s,si)=>{
+    const card=document.createElement('div');
+    card.className='sentence-card';
+    const blankKey=currentDay+'-'+si;
+    const savedInput=(state.blankInputs&&state.blankInputs[blankKey])||'';
+
+    // build blank sentence HTML
+    const blankHtml=s.b.replace(/_{2,}/g,
+      `<input class="blank-inp" id="bi-${si}" type="text" autocomplete="off" autocorrect="off" spellcheck="false" value="${savedInput}" placeholder="?">`
+    );
+
+    // dialogue lines
+    const dialHtml=s.dl.map(l=>{
+      const cls=l.startsWith('A:')?'al':l.startsWith('B:')?'bl':'';
+      return `<div class="dial-line ${cls}">${l}</div>`;
+    }).join('');
+
+    card.innerHTML=`
+      <div class="s-head">
+        <div class="s-num">${s.n}</div>
+        <div class="s-text">
+          <div class="s-en">${s.e}</div>
+          <div class="s-kr">${s.k}</div>
+        </div>
+      </div>
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab(this,'pane-sentence-${si}')">📖 문장</button>
+        <button class="tab" onclick="switchTab(this,'pane-blank-${si}')">✏️ 빈칸</button>
+        <button class="tab" onclick="switchTab(this,'pane-shadow-${si}')">🎙️ 섀도잉</button>
+        <button class="tab" onclick="switchTab(this,'pane-extra-${si}')">💬 예시&대화</button>
+      </div>
+      <div id="pane-sentence-${si}" class="tab-pane active">
+        <div style="font-size:1.1rem;font-weight:700;color:#0f172a;line-height:1.6;margin-bottom:10px">${s.e}</div>
+        <div style="font-size:.88rem;color:#64748b;border-left:3px solid #3b82f6;padding-left:10px">${s.k}</div>
+        <div style="margin-top:14px;padding:10px 14px;background:#f8fafc;border-radius:8px;font-size:.82rem;color:#475569">
+          💡 이 문장을 소리 내어 3번 읽어보세요. 상황을 머릿속으로 그리면서!
+        </div>
+      </div>
+      <div id="pane-blank-${si}" class="tab-pane">
+        <div class="blank-sent">${blankHtml}</div>
+        <div class="blank-actions">
+          <button class="check-btn" onclick="checkBlank(${si},'${s.a}')">정답 확인</button>
+          <button class="reveal-btn" onclick="revealAnswer(${si},'${s.a}')">답 보기</button>
+        </div>
+        <div class="answer-box" id="ans-${si}">✅ 정답: <strong>${s.a}</strong></div>
+      </div>
+      <div id="pane-shadow-${si}" class="tab-pane">
+        <div class="sh-tip"><div class="sh-icon">🔊</div><div class="sh-text">${s.sh}</div></div>
+        <div style="margin-top:14px;padding:12px;background:#fffbeb;border-radius:8px;border-left:3px solid #fbbf24">
+          <div style="font-size:.78rem;font-weight:700;color:#92400e;margin-bottom:6px">섀도잉 방법</div>
+          <div style="font-size:.82rem;color:#78350f;line-height:1.6">1. 천천히 듣고 따라 말하기<br>2. 강세·연음에 집중해서 반복<br>3. 원어민 속도로 3번 읽기</div>
+        </div>
+      </div>
+      <div id="pane-extra-${si}" class="tab-pane">
+        <div style="font-size:.78rem;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">유사 예시 문장</div>
+        ${s.ex.map((e,i)=>`<div class="ex-item"><div class="ex-badge">예시 ${i+1}</div><div class="ex-en">${e.e}</div><div class="ex-kr">${e.k}</div></div>`).join('')}
+        <div class="dial-wrap"><div class="dial-label">짧은 대화</div>${dialHtml}</div>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+
+  // free writing card
+  const writingKey='day-'+currentDay;
+  const savedWriting=(state.writings&&state.writings[writingKey])||'';
+  const prompts=day.ss.map(s=>`"${s.e.split(' ').slice(0,4).join(' ')}..." 활용해보기`);
+
+  const wcard=document.createElement('div');
+  wcard.className='writing-card';
+  wcard.innerHTML=`
+    <h3>✍️ 오늘의 자유 작문</h3>
+    <p class="hint">오늘 배운 표현을 사용해서 자유롭게 문장을 써보세요.<br>일기처럼 써도 좋고, 짧은 대화를 만들어도 OK!</p>
+    <div class="prompts">
+      ${prompts.map(p=>`<span class="prompt-chip" onclick="insertPrompt(this)">${p}</span>`).join('')}
+      <span class="prompt-chip" onclick="insertPrompt(this)">오늘 있었던 일로 문장 만들기</span>
+    </div>
+    <textarea class="writing-area" id="writingArea" placeholder="여기에 자유롭게 영어 문장을 써보세요...">${savedWriting}</textarea>
+    <div class="writing-footer">
+      <span class="char-cnt" id="charCnt">${savedWriting.length}자</span>
+      <span class="saved-msg" id="savedMsg">저장됨 ✓</span>
+    </div>
+  `;
+  container.appendChild(wcard);
+
+  // complete button
+  const isDone=!!state.completed[currentDay];
+  const cbtn=document.createElement('div');
+  cbtn.className='complete-wrap';
+  cbtn.innerHTML=`<button class="complete-btn ${isDone?'done':''}" onclick="toggleComplete()">
+    ${isDone?'✅ 오늘 학습 완료! (취소하려면 클릭)':'🎯 오늘 학습 완료하기'}
+  </button>`;
+  container.appendChild(cbtn);
+
+  // attach writing listener
+  const ta=document.getElementById('writingArea');
+  ta.addEventListener('input',()=>{
+    document.getElementById('charCnt').textContent=ta.value.length+'자';
+    if(!state.writings) state.writings={};
+    state.writings[writingKey]=ta.value;
+    saveState();
+    const msg=document.getElementById('savedMsg');
+    msg.classList.add('show');
+    setTimeout(()=>msg.classList.remove('show'),1500);
+  });
+
+  // restore blank input states
+  day.ss.forEach((s,si)=>{
+    const blankKey=currentDay+'-'+si;
+    const inp=document.getElementById('bi-'+si);
+    if(inp&&state.blankInputs&&state.blankInputs[blankKey]){
+      const v=state.blankInputs[blankKey];
+      inp.value=v;
+      if(v) {
+        const correct=v.trim().toLowerCase()===s.a.toLowerCase();
+        inp.classList.toggle('correct',correct);
+        inp.classList.toggle('wrong',!correct);
+      }
+    }
+  });
+
+  } // end if(!isWeeklyReview)
+
+  // ── 주간 복습 완료 버튼 (복습날 전용) ──
+  if(isWeeklyReview){
+    const isDone=!!state.completed[currentDay];
+    const cbtn=document.createElement('div');
+    cbtn.className='complete-wrap';
+    cbtn.innerHTML=`<button class="complete-btn ${isDone?'done':''}" onclick="toggleComplete()" style="background:${isDone?'linear-gradient(135deg,#6366f1,#4f46e5)':'linear-gradient(135deg,#7c3aed,#6d28d9)'}">
+      ${isDone?'✅ 복습 완료! (취소하려면 클릭)':'🗓️ 주간 복습 완료하기'}
+    </button>`;
+    container.appendChild(cbtn);
+  }
+}
+
+function switchTab(btn,paneId){
+  const card=btn.closest('.sentence-card');
+  card.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  card.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(paneId).classList.add('active');
+}
+
+function checkBlank(si, answer){
+  const inp=document.getElementById('bi-'+si);
+  if(!inp) return;
+  const val=inp.value.trim();
+  if(!val){inp.focus();return;}
+  const correct=val.toLowerCase()===answer.toLowerCase();
+  inp.classList.toggle('correct',correct);
+  inp.classList.toggle('wrong',!correct);
+  if(!correct){
+    document.getElementById('ans-'+si).classList.add('show');
+  } else {
+    document.getElementById('ans-'+si).classList.remove('show');
+  }
+  // save
+  if(!state.blankInputs) state.blankInputs={};
+  state.blankInputs[currentDay+'-'+si]=val;
+  saveState();
+}
+
+function revealAnswer(si, answer){
+  document.getElementById('ans-'+si).classList.add('show');
+  const inp=document.getElementById('bi-'+si);
+  if(inp){ inp.value=answer; inp.classList.add('correct'); inp.classList.remove('wrong'); }
+  if(!state.blankInputs) state.blankInputs={};
+  state.blankInputs[currentDay+'-'+si]=answer;
+  saveState();
+}
+
+function switchWrTab(num){
+  document.querySelectorAll('.wrev-tab').forEach((t,i)=>t.classList.toggle('active',i+1===num));
+  document.querySelectorAll('.wrev-pane').forEach((p,i)=>p.classList.toggle('active',i+1===num));
+}
+
+function checkWR(round, idx, answer){
+  const inp = document.getElementById('wr'+round+'-'+idx);
+  const res = document.getElementById('wrr'+round+'-'+idx);
+  if(!inp) return;
+  const val = inp.value.trim();
+  if(!val){ inp.focus(); return; }
+  const norm = s => s.toLowerCase().replace(/[.!?,'"]/g,'').replace(/\s+/g,' ').trim();
+  const correct = norm(val) === norm(answer);
+  inp.classList.toggle('wc', correct);
+  inp.classList.toggle('ww', !correct);
+  res.className = 'wrev-result show '+(correct?'wrok':'wrng');
+  res.innerHTML = correct ? '✅ 정확해요!' : `❌ 정답: <strong>${answer}</strong>`;
+  const wrevKey = 'wrev-'+currentDay;
+  if(!state.wreviews) state.wreviews={};
+  if(!state.wreviews[wrevKey]) state.wreviews[wrevKey]={};
+  const k='r'+round+'-'+idx;
+  if(!state.wreviews[wrevKey][k]) state.wreviews[wrevKey][k]={};
+  Object.assign(state.wreviews[wrevKey][k], {v:val, d:true, c:correct});
+  saveState();
+}
+
+function revealWR(round, idx, answer){
+  const inp = document.getElementById('wr'+round+'-'+idx);
+  const res = document.getElementById('wrr'+round+'-'+idx);
+  if(inp){ inp.value=answer; inp.classList.add('wc'); inp.classList.remove('ww'); }
+  res.className = 'wrev-result show wrok';
+  res.innerHTML = '✅ 정답: <strong>'+answer+'</strong>';
+  const wrevKey = 'wrev-'+currentDay;
+  if(!state.wreviews) state.wreviews={};
+  if(!state.wreviews[wrevKey]) state.wreviews[wrevKey]={};
+  const k='r'+round+'-'+idx;
+  state.wreviews[wrevKey][k] = {v:answer, d:true, c:true};
+  saveState();
+}
+
+function checkReview(ri, answer){
+  const inp = document.getElementById('ri-'+ri);
+  const res = document.getElementById('rr-'+ri);
+  if(!inp) return;
+  const val = inp.value.trim();
+  if(!val){ inp.focus(); return; }
+
+  // flexible check: normalize punctuation & case
+  const normalize = s => s.toLowerCase().replace(/[.!?,'"]/g,'').replace(/\s+/g,' ').trim();
+  const correct = normalize(val) === normalize(answer);
+
+  inp.classList.toggle('r-correct', correct);
+  inp.classList.toggle('r-wrong', !correct);
+  res.className = 'review-result show ' + (correct?'ok':'ng');
+  res.innerHTML = correct
+    ? '✅ 정확해요!'
+    : `❌ 정답: <strong>${answer}</strong>`;
+
+  const reviewKey = 'review-'+currentDay;
+  if(!state.reviews) state.reviews={};
+  if(!state.reviews[reviewKey]) state.reviews[reviewKey]={};
+  state.reviews[reviewKey]['i'+ri] = val;
+  state.reviews[reviewKey]['d'+ri] = true;
+  state.reviews[reviewKey]['c'+ri] = correct;
+  saveState();
+}
+
+function revealReview(ri, answer){
+  const inp = document.getElementById('ri-'+ri);
+  const res = document.getElementById('rr-'+ri);
+  if(inp){ inp.value = answer; inp.classList.add('r-correct'); inp.classList.remove('r-wrong'); }
+  res.className = 'review-result show ok';
+  res.innerHTML = '✅ 정답: <strong>' + answer + '</strong>';
+
+  const reviewKey = 'review-'+currentDay;
+  if(!state.reviews) state.reviews={};
+  if(!state.reviews[reviewKey]) state.reviews[reviewKey]={};
+  state.reviews[reviewKey]['i'+ri] = answer;
+  state.reviews[reviewKey]['d'+ri] = true;
+  state.reviews[reviewKey]['c'+ri] = true;
+  saveState();
+}
+
+function toggleComplete(){
+  if(state.completed[currentDay]) delete state.completed[currentDay];
+  else state.completed[currentDay]=true;
+  saveState();
+  render();
+}
+
+function changeDay(delta){
+  const nd=currentDay+delta;
+  if(nd>=1&&nd<=TOTAL_SESSIONS){currentDay=nd;render();window.scrollTo(0,0);}
+}
+
+function goToDay(d){
+  currentDay=d;render();window.scrollTo(0,0);
+}
+
+function toggleGrid(){
+  const panel=document.getElementById('dayGrid');
+  panel.classList.toggle('open');
+}
+
+function insertPrompt(chip){
+  const ta=document.getElementById('writingArea');
+  if(!ta) return;
+  ta.focus();
+  const text=chip.textContent.replace(' 활용해보기','').replace('오늘 있었던 일로 문장 만들기','');
+  if(ta.value&&!ta.value.endsWith('\n')) ta.value+='\n';
+  ta.value+=text+' ';
+  ta.dispatchEvent(new Event('input'));
+}
+
+// ─────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────
+loadState();
+// open to first incomplete session (1-59)
+for(let s=1;s<=TOTAL_SESSIONS;s++){
+  if(!state.completed[s]){ currentDay=s; break; }
+}
+render();
+</script>
+</body>
+</html>
